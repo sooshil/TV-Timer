@@ -43,6 +43,14 @@ export function formatOvertime(overMs) {
   return h > 0 ? `+${h}:${pad2(m)}:${pad2(s)}` : `+${m}:${pad2(s)}`;
 }
 
+/** Wall clock for the header: "4:12 PM" (12h) or "16:12" (24h). */
+export function formatClock(date, mode = '12h') {
+  const h = date.getHours();
+  const m = pad2(date.getMinutes());
+  if (mode === '24h') return `${h}:${m}`;
+  return `${h % 12 || 12}:${m} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
 /**
  * Stopwatch display, rounded down. Returns the main part and the tenths
  * separately so the UI can render the tenths smaller.

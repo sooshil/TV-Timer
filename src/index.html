@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="midnight">
+<html lang="en" data-theme="midnight" data-motion="subtle">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=1920">
     <title>Timer</title>
     <link rel="stylesheet" href="app.css">
+    <!-- Samsung product APIs (screensaver). Resolved by the TV; 404s harmlessly in a desktop browser. -->
+    <script src="$WEBAPIS/webapis/webapis.js"></script>
 </head>
 <body>
-    <main id="app" class="shell">
-        <div id="time" class="shell__time digits">1:00:00</div>
-        <p class="shell__note">TV Timer v2 — Phase 0 scaffold</p>
-    </main>
+    <div id="stage">
+        <div id="screens"></div>
+        <div id="layers"></div>
+    </div>
     <script src="app.js"></script>
 </body>
 </html>

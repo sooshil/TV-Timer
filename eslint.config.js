@@ -46,6 +46,11 @@ export default [
     },
   },
   {
+    // UI tests run in happy-dom (// @vitest-environment happy-dom).
+    files: ['test/ui*.test.js'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
     files: ['scripts/**/*.mjs', 'test/**/*.js', '*.config.js'],
     languageOptions: {
       ecmaVersion: 2024,

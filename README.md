@@ -28,6 +28,8 @@ v2 is a ground-up rewrite on the `v2` branch. The v1 app lives on `main`.
 | `npm run build` | Production build into `dist/`. It checks that every file `config.xml` and the pages reference is present, and that bundle sizes fit the budget. |
 | `npm run build:dev` | Unminified build with source maps. |
 | `npm run build:spike` | Build `dist/` so the TV launches the platform check page instead of the app. |
+| `npm run build:debug` | Build `dist/` so the TV launches the debug screen (sounds, keys, screensaver). |
+| `npm run coverage` | Run the tests with a coverage report. |
 | `npm run serve` | Dev build, then serve `dist/` at http://localhost:8080 (the spike is at `/spike.html`). |
 | `npm test` | Unit tests (Vitest). |
 | `npm run lint` | ESLint plus the CSS compatibility check. |

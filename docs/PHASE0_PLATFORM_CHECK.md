@@ -56,6 +56,8 @@ Pass criteria: every "needed" row must pass on the TV. The "we avoid" rows are f
 | `visibilitychange` fires on app switch | yes | ✅ | | ⚠️ never seen: Home → relaunch restarted the app, see note |
 | Ticker accuracy (20 s) | max < 50 ms late | not meaningful, see note | | ✅ avg 0.7 / max 1.8 ms; rerun avg 0.5 / max 2.3 ms |
 
+**Phase 2 debug screen on the TV (2026-12-01)** — everything worked: all 7 alarm sounds, the looping alarm, the 3 cues (tested at low volume), Keep awake ON/OFF updated the status from the real API callbacks, and every remote key showed up as its decoded action. Exit and reopen showed only "launched" again, confirming the app restarts rather than resumes.
+
 **Notes from the second TV run (2026-12-01, Tizen 6.0) — all checks done**
 
 - **Every "needed" row passes.** Phase 0's platform questions are answered.

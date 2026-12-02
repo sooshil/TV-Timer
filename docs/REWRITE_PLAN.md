@@ -289,7 +289,7 @@ Keys are registered via `tizen.tvinputdevice.registerKey` (needs the `tv.inputde
 
 Each phase ends with something that runs on the emulator and passing tests.
 
-**Status (2026-12-01):** Phases 0–2 are done on the `v2` branch. Phase 0: mockups, tooling, and the spike passed on a real Tizen 6.0 TV ([PHASE0_PLATFORM_CHECK.md](PHASE0_PLATFORM_CHECK.md)). Phase 1: `core/` and `services/` storage, settings and session. Phase 2: `platform/` (keys, lifecycle, screensaver, exit), the audio service with 7 generated alarm sounds and 3 cues, the i18n scaffold, and a debug screen (`npm run build:debug`). 128 tests, ~99 % coverage (`npm run coverage`). Phase 2's debug screen still needs a run on the TV. The 2–4 sampled sounds wait on choosing CC0 recordings; synthesised stand-ins use their ids for now. Next is Phase 3 (UI shell).
+**Status (2026-12-01):** Phases 0–3 are done on the `v2` branch. Phase 0: mockups, tooling, spike passed on a real Tizen 6.0 TV ([PHASE0_PLATFORM_CHECK.md](PHASE0_PLATFORM_CHECK.md)). Phase 1: `core/` plus storage, settings and session. Phase 2: `platform/`, generated-sound audio, i18n, debug screen (`npm run build:debug`, passed on the TV). Phase 3: `ui/` router with Back stack, spatial focus, dialog, toast, motion switch, 1920×1080 stage; Home and Settings screens (every setting row works and saves; theme and motion apply live). 162 tests, ~99 % coverage (`npm run coverage`). Phase 3 still needs a run on the TV. Sampled CC0 sounds wait on choosing recordings. Next is Phase 4 (Timer MVP).
 
 The mockups added two things that aren't reflected in the table below:
 - The **Frame** progress style, alongside Pie and Blocks.
