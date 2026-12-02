@@ -113,6 +113,11 @@ export function createRouter({ screensEl, layersEl, screens, ctx, focus, onExit 
       };
     },
 
+    /** Re-measure focus targets after a screen changed its layout. */
+    invalidateFocus() {
+      focus.invalidate();
+    },
+
     get layerOpen() {
       return layers.length > 0;
     },

@@ -42,3 +42,29 @@
 [data-motion="full"] .screen { animation: screen-in-full 240ms ease-out; }
 [data-motion="subtle"] .dialog,
 [data-motion="full"] .dialog { animation: dialog-in 160ms ease-out; }
+
+/* Running timer: hints fade, final-seconds pulse, confetti pop. */
+[data-motion="subtle"] .run__hints,
+[data-motion="full"] .run__hints {
+  transition: opacity 600ms ease-out;
+}
+
+@keyframes final-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+[data-motion="full"] .run.is-final .run__digits {
+  animation: final-pulse 1s ease-in-out infinite;
+}
+
+@keyframes confetti-pop {
+  from { opacity: 0; transform: translateY(-40px); }
+  to { opacity: 1; }
+}
+
+[data-motion="subtle"] .run.is-done .confetti,
+[data-motion="full"] .run.is-done .confetti {
+  animation: confetti-pop 500ms ease-out;
+}

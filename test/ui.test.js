@@ -133,7 +133,8 @@ function makeApp(extraScreens = {}) {
     t: createI18n('en').t,
     settings,
     audio: { play: vi.fn(), cue: vi.fn(), setVolume: vi.fn() },
-    recents: [],
+    session: { countdown: null, stopwatch: null, recents: [] },
+    persist: vi.fn(),
     version: '9.9.9',
     toast: { show: vi.fn() },
   };
@@ -141,7 +142,14 @@ function makeApp(extraScreens = {}) {
   const router = createRouter({
     screensEl: document.getElementById('screens'),
     layersEl: document.getElementById('layers'),
-    screens: Object.assign({ home: homeScreen, settings: settingsScreen, soon: soonScreen }, extraScreens),
+    // Timer screens are tested in ui-timer.test.js; stubs here.
+    screens: Object.assign({
+      home: homeScreen,
+      settings: settingsScreen,
+      soon: soonScreen,
+      timer: () => ({ el: h('div') }),
+      run: (c, p) => ({ el: h('div', { 'data-ms': p.durationMs }) }),
+    }, extraScreens),
     ctx,
     focus: createFocus(),
     onExit,
@@ -213,7 +221,7 @@ describe('router', () => {
     expect(router.current).toBe('settings');
     router.back();
     router.dispatch('green');
-    expect(router.current).toBe('soon');
+    expect(router.current).toBe('timer');
     router.back();
     router.dispatch('red');
     expect(router.current).toBe('soon');
@@ -224,15 +232,24 @@ describe('router', () => {
 
   it('home shows recent timers when there are some', () => {
     const { router, ctx } = makeApp();
-    ctx.recents = [5 * 60_000, 90_000];
+    ctx.session.recents = [5 * 60_000, 90_000];
     router.push('home');
     const chips = document.querySelectorAll('.chip');
     expect(Array.from(chips).map((c) => c.textContent)).toEqual(['5:00', '1:30']);
-    chips[0].click();
-    expect(router.current).toBe('soon');
+    chips[1].click();
+    expect(router.current).toBe('run');
+    expect(document.querySelector('[data-ms]').getAttribute('data-ms')).toBe('90000');
     router.back();
     router.dispatch('yellow');
-    expect(router.current).toBe('soon');
+    expect(document.querySelectorAll('[data-ms]')[0].getAttribute('data-ms')).toBe('300000');
+    router.back();
+    // A new recent while away: the row is rebuilt on return, focus kept on a chip.
+    document.querySelector('.chip').focus();
+    router.push('soon', { title: 'x' });
+    ctx.session.recents = [60_000];
+    router.back();
+    expect(Array.from(document.querySelectorAll('.chip')).map((c) => c.textContent)).toEqual(['1:00']);
+    expect(document.activeElement.textContent).toBe('1:00');
   });
 
   it('header clock ticks while shown and stops when covered', () => {

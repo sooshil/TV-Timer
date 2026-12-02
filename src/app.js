@@ -1,6 +1,6 @@
 // App bootstrap: builds the services, applies settings to the page, and
-// starts the router on Home. Phase 3: Home, Settings and placeholders;
-// timer and stopwatch screens arrive in Phases 4 and 6.
+// starts the router on Home. Phase 4: Home, timer setup, running timer,
+// Settings; the stopwatch arrives in Phase 6.
 
 import { createClock } from './core/clock.js';
 import { listenKeys, registerKeys } from './platform/keys.js';
@@ -8,7 +8,7 @@ import { createScreensaver } from './platform/screensaver.js';
 import { exitApp } from './platform/tizen.js';
 import { createAudio } from './services/audio.js';
 import { createI18n } from './services/i18n.js';
-import { loadSession } from './services/session.js';
+import { loadSession, saveSession } from './services/session.js';
 import { createSettings } from './services/settings.js';
 import { createStorage } from './services/storage.js';
 import { createToaster } from './ui/components/toast.js';
@@ -16,6 +16,8 @@ import { createFocus } from './ui/focus.js';
 import { createRouter } from './ui/router.js';
 import { homeScreen, soonScreen } from './ui/screens/home.js';
 import { settingsScreen } from './ui/screens/settings.js';
+import { timerRunScreen } from './ui/screens/timer-run.js';
+import { timerSetupScreen } from './ui/screens/timer-setup.js';
 import { applyLook, fitStage } from './ui/stage.js';
 
 function start() {
@@ -44,7 +46,9 @@ function start() {
     settings,
     audio,
     saver,
-    recents: session.recents,
+    // What survives a relaunch: the running timer and recent durations.
+    session,
+    persist: () => saveSession(storage, clock, session),
     version: __APP_VERSION__,
     toast: createToaster(document.getElementById('layers')),
     router: null,
@@ -53,7 +57,7 @@ function start() {
   const router = createRouter({
     screensEl: document.getElementById('screens'),
     layersEl: document.getElementById('layers'),
-    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen },
+    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen },
     ctx,
     focus: createFocus(),
     onExit() {
@@ -67,6 +71,9 @@ function start() {
   registerKeys();
   listenKeys((action, info) => router.dispatch(action, info));
   router.push('home');
+  // The TV restarts the app on Home → reopen: put a running timer straight
+  // back on screen (decided 2026-12-01, REWRITE_PLAN §9).
+  if (session.countdown) router.push('run', { state: session.countdown });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

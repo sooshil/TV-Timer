@@ -34,15 +34,44 @@ export default {
   // Not built yet
   'soon.body': 'This screen arrives in a later build.',
 
-  // Timer
+  // Timer setup
+  'setup.title': 'Set a timer',
+  'setup.quick': 'Quick picks',
+  'setup.custom': 'Custom time',
+  'setup.min': 'min',
+  'setup.hour': 'hour',
+  'setup.hours': 'hours',
+  'setup.start': 'Start {time}',
+  'setup.startEmpty': 'Pick a time',
+  'setup.pickFirst': 'Pick a time first',
+  'wheel.hours': 'hours',
+  'wheel.min': 'min',
+  'wheel.sec': 'sec',
+  'hint.type': 'Type a number',
+  'hint.start': 'Start',
+  'hint.home': 'Home',
+
+  // Timer running / time's up
+  'timer.of': 'of {total}',
   'timer.paused': 'Paused',
+  'timer.pausedCaps': 'PAUSED',
+  'timer.final': 'FINAL SECONDS',
   'timer.timesUp': "Time's up!",
   'timer.endedAgo': "Time's up — ended {ago} ago",
+  'timer.since': '{over} since it ended',
+  'timer.alarmRinging': 'Alarm ringing — press any button to silence',
+  'timer.alarmQuiet': 'Alarm off',
+  'timer.again': 'Again {time}',
   'timer.restart': 'Restart',
   'timer.done': 'Done',
   'timer.stopTitle': 'Stop the timer?',
+  'timer.stopBody': '{left} is left.',
   'timer.stop': 'Stop timer',
   'timer.keepGoing': 'Keep going',
+  'hint.pause': 'Pause',
+  'hint.plusMinus1': '±1 min',
+  'hint.plusMinus5': '±5 min',
+  'hint.stop': 'Stop',
 
   // Stopwatch
   'stopwatch.lap': 'Lap {n}',

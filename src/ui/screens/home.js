@@ -12,7 +12,11 @@ export function homeScreen(ctx) {
   const { t, router } = ctx;
   const header = createHeader(ctx, { title: t('app.name'), logo: true });
 
-  const open = (id) => router.push(id === 'settings' ? 'settings' : 'soon', { title: t(`home.${id}`) });
+  const open = (id) => {
+    if (id === 'settings' || id === 'timer') router.push(id);
+    else router.push('soon', { title: t(`home.${id}`) });
+  };
+  const run = (durationMs) => router.push('run', { durationMs });
 
   const tiles = TILES.map((id, i) =>
     h('button', { class: `tile focusable${i === 0 ? ' tile--primary' : ''}`, data: { id }, on: { click: () => open(id) } },
@@ -21,18 +25,33 @@ export function homeScreen(ctx) {
         h('span', { class: 'tile__title' }, t(`home.${id}`)),
         h('span', { class: 'tile__sub' }, t(`home.${id}.sub`)))));
 
-  const recents = ctx.recents || [];
-  const recentRow = recents.length
-    ? h('div', { class: 'recent' }, recents.map((ms) =>
-      h('button', { class: 'chip focusable digits', on: { click: () => open('timer') } }, formatCountdown(ms))))
-    : h('p', { class: 'recent__empty' }, t('home.recentEmpty'));
+  // Recent timers start in one press. Rebuilt each time Home shows, since a
+  // timer run from here adds to the list.
+  const recentBox = h('div', { class: 'recent-box' });
+  let shownRecents = null;
+  function renderRecents() {
+    const recents = ctx.session.recents;
+    if (shownRecents === recents) return;
+    shownRecents = recents;
+    const focusedIndex = Array.prototype.indexOf.call(recentBox.querySelectorAll('.chip'), document.activeElement);
+    while (recentBox.firstChild) recentBox.removeChild(recentBox.firstChild);
+    recentBox.appendChild(recents.length
+      ? h('div', { class: 'recent' }, recents.map((ms) =>
+        h('button', { class: 'chip focusable digits', on: { click: () => run(ms) } }, formatCountdown(ms))))
+      : h('p', { class: 'recent__empty' }, t('home.recentEmpty')));
+    if (focusedIndex !== -1) {
+      const chips = recentBox.querySelectorAll('.chip');
+      if (chips.length) chips[0].focus();
+    }
+  }
+  renderRecents();
 
   const el = h('div', { class: 'home' },
     header.el,
     h('h1', { class: 'home__title' }, t('home.title')),
     h('div', { class: 'tiles' }, tiles),
     h('h2', { class: 'home__subtitle' }, t('home.recent')),
-    recentRow,
+    recentBox,
     createHints([
       ['OK', t('hint.select')],
       [t('common.back').toUpperCase(), t('hint.exit')],
@@ -44,14 +63,18 @@ export function homeScreen(ctx) {
   return {
     el,
     focusFirst: () => tiles[0].focus(),
-    onShow: header.start,
+    onShow() {
+      renderRecents();
+      ctx.router.invalidateFocus();
+      header.start();
+    },
     onHide: header.stop,
     onAction(action) {
       if (action === 'green') open('timer');
       else if (action === 'red') open('stopwatch');
       else if (action === 'blue') open('settings');
       else if (action === 'yellow') {
-        if (recents.length) open('timer');
+        if (ctx.session.recents.length) run(ctx.session.recents[0]);
         else ctx.toast.show(t('home.noRecent'));
       } else return false;
       return true;
