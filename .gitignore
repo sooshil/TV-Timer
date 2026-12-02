@@ -1,6 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output (what gets packaged into the .wgt)
+dist/
+
 # Tizen build output
 Debug/
 *.wgt
+.buildResult/
+.sign/
 
 # macOS
 .DS_Store

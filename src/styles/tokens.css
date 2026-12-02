@@ -1,0 +1,91 @@
+/* Design tokens. Values come from the approved mockups (Midnight theme).
+   Themes switch with <html data-theme="...">. Keep to Chrome 63 CSS:
+   run `npm run lint` — scripts/check-css.mjs enforces it. */
+
+:root,
+[data-theme="midnight"] {
+  --bg: #0B1020;
+  --surface: #151C30;
+  --surface-2: #1E2740;
+  --surface-3: #232D49;
+  --track: #18203A;
+  --border: #2A3553;
+  --text: #F3F5FB;
+  --text-2: #B7C0D8;
+  --muted: #9AA5C0;
+  --faint: #6B7699;
+  --accent: #3DDBB4;
+  --on-accent: #0B1020;
+  --phase-calm: #3DDBB4;
+  --phase-close: #FBBF24;
+  --phase-done: #FB7185;
+  --focus: #FFD447;
+}
+
+[data-theme="daylight"] {
+  --bg: #F6F4EE;
+  --surface: #ECE8DE;
+  --surface-2: #E2DED3;
+  --surface-3: #D8D3C6;
+  --track: #E4E0D5;
+  --border: #CFC9BA;
+  --text: #141A2B;
+  --text-2: #2E3546;
+  --muted: #545C6E;
+  --faint: #7A8193;
+  --accent: #0E8F73;
+  --on-accent: #FFFFFF;
+  --phase-calm: #0E8F73;
+  --phase-close: #B7791F;
+  --phase-done: #C2410C;
+  --focus: #1D4ED8;
+}
+
+[data-theme="oled"] {
+  --bg: #000000;
+  --surface: #0C0C0E;
+  --surface-2: #151518;
+  --surface-3: #1C1C20;
+  --track: #121212;
+  --border: #26262B;
+  --text: #D9DDE8;
+  --text-2: #B4BAC8;
+  --muted: #8A93A8;
+  --faint: #5E6578;
+  --accent: #2AB592;
+  --on-accent: #000000;
+  --phase-calm: #2AB592;
+  --phase-close: #D9A21F;
+  --phase-done: #E0566A;
+  --focus: #E6C23E;
+}
+
+[data-theme="contrast"] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #1A1A1A;
+  --surface-3: #262626;
+  --track: #3A3A3A;
+  --border: #FFFFFF;
+  --text: #FFFFFF;
+  --text-2: #FFFFFF;
+  --muted: #FFFFFF;
+  --faint: #D0D0D0;
+  --accent: #FFE600;
+  --on-accent: #000000;
+  --phase-calm: #FFE600;
+  --phase-close: #FFA500;
+  --phase-done: #FF4D4D;
+  --focus: #00E5FF;
+}
+
+:root {
+  --font: "Nunito", "Samsung One", "Tizen Sans", sans-serif;
+  --radius-s: 14px;
+  --radius-m: 28px;
+  --radius-l: 36px;
+  --focus-width: 6px;
+  /* TV safe area: ~5% in from each edge at 1920x1080. */
+  --safe-x: 96px;
+  --safe-y: 54px;
+}

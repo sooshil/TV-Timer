@@ -1,49 +1,59 @@
-# Samsung TV Countdown Timer
+# TV Timer (v2, in progress)
 
-A Tizen TV web app with a fast, remote-friendly countdown timer UI.
+A big, remote-friendly countdown timer and stopwatch for Samsung Tizen TVs.
 
-## Features
+It's built for three kinds of use:
+- **Teaching kids patience.** "When the ring is empty, we go to the park."
+- **Everyday household timing.**
+- **A public timer for game nights.**
 
-- Large preset grid from seconds to 24 hours
-- Custom time input (`HH`, `MM`, `SS`)
-- TV remote navigation with arrow keys + OK
-- Full-screen timer display optimized for distance viewing
-- Pause/resume with OK while timer is running
-- Overtime mode (timer continues below zero in red)
-- Looping alarm sound when the timer hits zero
+v2 is a ground-up rewrite on the `v2` branch. The v1 app lives on `main`.
 
-## Controls
+- Plan and roadmap: [docs/REWRITE_PLAN.md](docs/REWRITE_PLAN.md)
+- Phase 0 platform check: [docs/PHASE0_PLATFORM_CHECK.md](docs/PHASE0_PLATFORM_CHECK.md)
+- Approved UI mockups: the "TV Timer v2 Mockups" design canvas (link in the plan discussion)
 
-### Setup Screen
+## Requirements
 
-- `LEFT/RIGHT/UP/DOWN`: Move focus across preset buttons and controls
-- `OK`: Select focused preset or activate focused button
-- `UP/DOWN` on custom inputs: Increase/decrease value
-- `BACK`: Hide custom panel (if open) or exit app
+- Node 20 or newer
+- To install on a TV: the Tizen VS Code extension or Tizen Studio, with a Samsung certificate profile
 
-### Timer Screen
+**Minimum TV:** Tizen 5.0 (2019 models, Chromium 63). The build lowers modern JavaScript syntax to that version, and `npm run lint` rejects CSS and browser APIs that Chromium 63 doesn't support.
 
-- `OK`: Pause or resume timer
-- `BACK`: Confirm and cancel timer
+## Commands
 
-## Project Structure
+| Command | What it does |
+|---|---|
+| `npm install` | Install the dev tools (esbuild, Vitest, ESLint, Nunito font). |
+| `npm run build` | Production build into `dist/`. It checks that every file `config.xml` and the pages reference is present, and that bundle sizes fit the budget. |
+| `npm run build:dev` | Unminified build with source maps. |
+| `npm run build:spike` | Build `dist/` so the TV launches the platform check page instead of the app. |
+| `npm run serve` | Dev build, then serve `dist/` at http://localhost:8080 (the spike is at `/spike.html`). |
+| `npm test` | Unit tests (Vitest). |
+| `npm run lint` | ESLint plus the CSS compatibility check. |
+| `npm run check` | Lint, test and build: run this before committing. |
+| `npm run package` | Build and package a signed `.wgt` with the Tizen CLI. Set `TIZEN_CLI` if it isn't on PATH, and optionally `TIZEN_PROFILE`. |
+| `npm run icon` | Regenerate the placeholder app icon. |
 
-- `index.html`: App layout and screens
-- `style.css`: TV-first styling and focus visuals
-- `main.js`: Timer logic, focus management, remote key handling
-- `config.xml`: Tizen widget/app metadata
-- `alarm.mp3`: Alarm audio asset
+## Running on a TV
 
-## Running in Tizen Studio
+1. Run `npm run build`.
+2. Open the **`dist/`** folder (not the repo root) as the Tizen project. The build generates `dist/tizen_web_project.yaml` listing every packaged file.
+3. Build, sign and run it on the emulator or a TV in developer mode.
 
-1. Open this folder as a Tizen Web project.
-2. Build the app (`.wgt`).
-3. Run on a Samsung TV emulator or a connected TV.
+## Project layout
 
-Generated build outputs may appear under `Debug/`.
-
-## Notes
-
-- Designed for Samsung TV/Tizen remote key flow.
-- Timer display turns red at `0` and during overtime.
-- Audio playback is warmed up before countdown to reduce playback delay on alarm trigger.
+```
+config.xml        Tizen app manifest (copied into dist/; version synced from package.json)
+scripts/          build, CSS compatibility check, packaging, icon generator
+src/
+  index.html      app page
+  app.js          bootstrap
+  core/           pure timing logic (no DOM), fully unit-tested
+  styles/         design tokens (4 themes), base styles
+  assets/         icon (fonts come from @fontsource/nunito at build time)
+  spike/          Phase 0 platform check page
+test/             Vitest unit tests
+docs/             plan and phase notes
+dist/             build output (gitignored), which is what gets packaged
+```

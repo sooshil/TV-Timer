@@ -1,0 +1,30 @@
+@import "./tokens.css";
+@import "./base.css";
+
+/* Phase 0 placeholder shell. Real screens arrive in Phase 3/4. */
+.shell {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--safe-y) var(--safe-x);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.shell__time {
+  font-size: 280px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -4px;
+}
+
+.shell__note {
+  margin-top: 32px;
+  font-size: 36px;
+  color: var(--muted);
+}
