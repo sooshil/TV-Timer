@@ -9,12 +9,18 @@
 //   the first key only silences the alarm, so a kid mashing buttons can't
 //   leave by accident. Then OK picks Again / Done; Back is Done.
 //
-// params: { durationMs } to start a new timer, or { state } to resume one
-// restored at launch.
+// Routines run here too, one countdown per step (core/routine.js): a
+// Now / Next strip shows where you are, Yellow skips to the next step, and
+// with "When I press OK" each step ends on a "Time for …!" screen that
+// waits for OK. The alarm and celebration come at the end of the routine.
+//
+// params: { durationMs } to start a new timer, { state } to resume one
+// restored at launch, { routine } to start a routine, { run } to resume one.
 
 import * as cd from '../../core/countdown.js';
-import { formatCountdown, formatOvertime, remainingSeconds } from '../../core/format.js';
+import { formatCountdown, formatLength, formatOvertime, remainingSeconds } from '../../core/format.js';
 import { addRecent } from '../../core/recents.js';
+import * as rt from '../../core/routine.js';
 import { createTicker } from '../../core/ticker.js';
 import { watchVisibility } from '../../platform/lifecycle.js';
 import { confirm } from '../components/dialog.js';
@@ -22,7 +28,9 @@ import { createConfetti } from '../components/confetti.js';
 import { createBar, createBlocks, createFrame, createPie, createRing } from '../components/progress.js';
 import { h, setText, toggleClass } from '../dom.js';
 import { icon } from '../icons.js';
+import { picture, stepName } from '../pictures.js';
 import { createHints, createWallClock } from './header.js';
+import { routineName } from './routine-text.js';
 import { createScreenCare } from './screen-care.js';
 
 const MIN = 60_000;
@@ -63,7 +71,11 @@ export function timerRunScreen(ctx, params) {
     almostMs: FINAL_MS,
   };
 
-  let state = params.state || cd.start(cd.create(params.durationMs), clock);
+  let run = params.routine ? rt.start(params.routine, clock) : params.run || null;
+  let state = run ? run.cd : params.state || cd.start(cd.create(params.durationMs), clock);
+  const waiting = () => !!(run && run.waiting);
+  /** Time's up (for a routine: its last step ended). */
+  const ended = () => state.status === 'finished' && !waiting();
   let silenced = false;
   let lastRem = null;
   let shownPhase = 'calm';
@@ -108,33 +120,54 @@ export function timerRunScreen(ctx, params) {
   const doneView = h('div', { class: 'run__done' },
     confetti ? confetti.el : null,
     alarmPill,
-    h('div', { class: 'done__badge', html: icon('timer', 140, 2) }),
-    h('h1', { class: 'done__title' }, t('timer.timesUp')),
+    h('div', { class: 'done__badge', html: icon(run ? 'check' : 'timer', 140, run ? 2.6 : 2) }),
+    h('h1', { class: 'done__title' }, t(run ? 'run.allDone' : 'timer.timesUp')),
     overText,
     h('div', { class: 'done__actions' }, againBtn, doneBtn));
+
+  // Routine: Now / Next strip, and the view between steps.
+  const nowPic = h('span');
+  const nowName = h('span', { class: 'nn__name' });
+  const nextPic = h('span');
+  const nextName = h('span', { class: 'nn__name' });
+  const nextBox = h('div', { class: 'nn nn--next' }, nextPic, h('span', { class: 'nn__text' }, h('span', { class: 'nn__k' }, t('run.next')), nextName));
+  const nextArrow = h('span', { class: 'nn__arrow', html: icon('next', 40, 2.6) });
+  const stepOf = h('span', { class: 'nn__of' });
+  const nowNext = run ? h('div', { class: 'nownext' },
+    h('div', { class: 'nn nn--now' }, nowPic, h('span', { class: 'nn__text' }, h('span', { class: 'nn__k' }, t('run.now')), nowName)),
+    nextArrow, nextBox, stepOf) : null;
+  const waitPic = h('div', { class: 'wait__pic' });
+  const waitTitle = h('h1', { class: 'wait__title' });
+  const waitBtn = h('button', { class: 'done__again wait__btn focusable', on: { click: () => startNext() } });
+  const waitView = run ? h('div', { class: 'run__wait' }, waitPic, waitTitle, h('div', { class: 'done__actions' }, waitBtn)) : null;
 
   const hints = createHints([
     ['OK', t('hint.pause')],
     ['▲ ▼', t('hint.plusMinus1')],
     ['◀ ▶', t('hint.plusMinus5')],
+    run ? ['dot:yellow', t('hint.skip')] : null,
     [t('common.back').toUpperCase(), t('hint.stop')],
-  ]);
+  ].filter(Boolean));
   hints.classList.add('run__hints');
 
-  const stage = h('div', { class: 'run__stage' }, live, doneView);
+  const stage = h('div', { class: 'run__stage' }, nowNext, live, waitView, doneView);
   // The screen itself holds focus while the timer runs (no buttons to focus).
-  const el = h('div', { class: `run run--${style} tone-calm`, tabindex: '-1' }, stage, showClock ? clockEl : null, hints);
+  const el = h('div', { class: `run run--${style} tone-calm${run ? ' is-routine' : ''}`, tabindex: '-1' }, stage, showClock ? clockEl : null, hints);
   if (settings.get('progress.smooth')) el.classList.add('is-smooth');
 
   // ---------- Persistence & side effects ----------
 
   function persist() {
-    ctx.session.countdown = state.status === 'idle' ? null : state;
+    if (run) {
+      run = Object.assign({}, run, { cd: state });
+      ctx.session.routine = state.status === 'idle' ? null : run;
+      ctx.session.countdown = null;
+    } else ctx.session.countdown = state.status === 'idle' ? null : state;
     ctx.persist();
   }
 
   function syncAwake() {
-    const want = settings.get('screen.keepAwake') && (state.status === 'running' || (state.status === 'finished' && audio.alarmPlaying));
+    const want = settings.get('screen.keepAwake') && (state.status === 'running' || waiting() || (ended() && audio.alarmPlaying));
     ctx.saver.keepAwake(!!want);
   }
 
@@ -197,23 +230,98 @@ export function timerRunScreen(ctx, params) {
     toggleClass(alarmPill, 'is-quiet', !alarm);
     const over = cd.overtime(state, clock);
     setText(overText, settings.get('timer.overtime') ? t('timer.since', { over: formatOvertime(over) }) : '');
-    setText(againBtn, t('timer.again', { time: formatCountdown(state.durationMs) }));
+    setText(againBtn, run ? t('run.again') : t('timer.again', { time: formatCountdown(state.durationMs) }));
+  }
+
+  function renderNowNext() {
+    if (!run) return;
+    const cur = rt.current(run);
+    const up = rt.upcoming(run);
+    nowPic.innerHTML = picture(cur.pic, 64);
+    setText(nowName, stepName(cur, t));
+    nextBox.style.display = up ? '' : 'none';
+    nextArrow.style.display = up ? '' : 'none';
+    if (up) {
+      nextPic.innerHTML = picture(up.pic, 64);
+      setText(nextName, stepName(up, t));
+    }
+    setText(stepOf, up ? t('run.stepOf', { n: run.index + 1, total: rt.stepCount(run.routine) }) : t('run.last'));
+  }
+
+  function renderWaiting() {
+    const up = rt.upcoming(run);
+    waitPic.innerHTML = picture(up.pic, 260);
+    setText(waitTitle, t('run.timeFor', { name: stepName(up, t) }));
+    waitBtn.innerHTML = `${icon('play', 40)}<span></span>`;
+    setText(waitBtn.lastChild, `${t('run.start', { name: stepName(up, t) })} · ${formatLength(up.ms)}`);
   }
 
   function render() {
-    const finished = state.status === 'finished';
-    toggleClass(el, 'is-done', finished);
-    if (finished) renderDone();
+    toggleClass(el, 'is-done', ended());
+    toggleClass(el, 'is-waiting', waiting());
+    if (ended()) renderDone();
+    else if (waiting()) renderWaiting();
     else renderLive();
   }
 
   // ---------- Ticking ----------
 
   function onTick() {
-    const before = state.status;
+    const before = { status: state.status, index: run && run.index, waiting: waiting() };
     state = cd.update(state, clock);
-    if (before === 'running' && state.status === 'finished') finish();
+    settle(before);
+  }
+
+  /** After the countdown moved on: next step, waiting, or the end. */
+  function settle(before) {
+    if (run) {
+      run = rt.update(Object.assign({}, run, { cd: state }), clock);
+      state = run.cd;
+      if (rt.isDone(run) && before.status === 'running') finish();
+      else if (run.index !== before.index) stepStarted(true);
+      else if (run.waiting && !before.waiting) stepEnded();
+      else render();
+    } else if (before.status === 'running' && state.status === 'finished') finish();
     else render();
+  }
+
+  function chime() {
+    if (run.routine.chime) audio.cue('transition');
+  }
+
+  /** A new step is running (automatically, by OK, or skipped to). */
+  function stepStarted(withChime) {
+    if (withChime) chime();
+    lastRem = null;
+    persist();
+    syncAwake();
+    renderNowNext();
+    render();
+    if (!router.layerOpen) el.focus();
+    ticker.kick();
+  }
+
+  /** "When I press OK": the step ended; wait for OK. */
+  function stepEnded() {
+    chime();
+    persist();
+    syncAwake();
+    render();
+    if (!router.layerOpen) waitBtn.focus();
+  }
+
+  function startNext() {
+    run = rt.next(Object.assign({}, run, { cd: state }), clock);
+    state = run.cd;
+    stepStarted(false);
+  }
+
+  function skipStep() {
+    const before = { status: state.status, index: run.index, waiting: waiting() };
+    run = rt.skip(Object.assign({}, run, { cd: state }), clock);
+    state = run.cd;
+    if (rt.isDone(run)) finish();
+    else if (run.index !== before.index) stepStarted(true);
   }
 
   /** The deadline passed: ring (unless it ended long ago), show Time's up, focus Again. */
@@ -227,11 +335,12 @@ export function timerRunScreen(ctx, params) {
     if (!router.layerOpen) againBtn.focus();
   }
 
-  const ticker = createTicker({ nextDelay: () => cd.nextChangeIn(state, clock), onTick, env: ctx.tickerEnv, slack: ctx.tickerSlack });
+  const ticker = createTicker({ nextDelay: () => (waiting() ? null : cd.nextChangeIn(state, clock)), onTick, env: ctx.tickerEnv, slack: ctx.tickerSlack });
 
   function change(next) {
     if (next === state) return;
     state = next;
+    if (run) run = Object.assign({}, run, { cd: state });
     persist();
     syncAwake();
     ticker.kick();
@@ -243,11 +352,13 @@ export function timerRunScreen(ctx, params) {
     const choice = await confirm(router, {
       icon: 'stop',
       tone: 'danger',
-      title: t('timer.stopTitle'),
-      body: t('timer.stopBody', { left: formatCountdown(cd.remaining(state, clock), fmt) }),
+      title: t(run ? 'run.stopTitle' : 'timer.stopTitle'),
+      body: run
+        ? t('run.stopBody', { left: formatCountdown(cd.remaining(state, clock), fmt), name: routineName(run.routine, t) })
+        : t('timer.stopBody', { left: formatCountdown(cd.remaining(state, clock), fmt) }),
       actions: [
         { label: t('timer.keepGoing'), value: 'keep', kind: 'primary' },
-        { label: t('timer.stop'), value: 'stop', kind: 'danger' },
+        { label: t(run ? 'run.stop' : 'timer.stop'), value: 'stop', kind: 'danger' },
       ],
     });
     if (choice === 'stop') leave();
@@ -262,6 +373,12 @@ export function timerRunScreen(ctx, params) {
   function again() {
     silence();
     if (confetti) confetti.stop();
+    if (run) {
+      run = rt.restart(run, clock);
+      state = run.cd;
+      stepStarted(false);
+      return;
+    }
     change(cd.restart(state, clock));
     remember();
   }
@@ -289,16 +406,17 @@ export function timerRunScreen(ctx, params) {
       persist();
     },
     onShow() {
-      const before = state.status;
+      const before = { status: state.status, index: run && run.index, waiting: waiting() };
       state = cd.resync(state, clock);
-      if (before === 'running' && state.status === 'finished') finish();
+      settle(before);
       ticker.kick();
     },
   });
 
   if (params.durationMs) remember();
   persist();
-  if (state.status === 'finished') {
+  renderNowNext();
+  if (ended()) {
     // Restored at launch after it ended.
     if (cd.overtime(state, clock) < RING_IF_ENDED_WITHIN_MS) ring();
     else silenced = true;
@@ -308,7 +426,8 @@ export function timerRunScreen(ctx, params) {
   return {
     el,
     focusFirst() {
-      if (state.status === 'finished') againBtn.focus();
+      if (ended()) againBtn.focus();
+      else if (waiting()) waitBtn.focus();
       else el.focus();
     },
     onShow() {
@@ -330,7 +449,12 @@ export function timerRunScreen(ctx, params) {
     },
     onAction(action) {
       care.wake();
-      if (state.status === 'finished') {
+      if (waiting()) {
+        if (action === 'ok' || action === 'playpause' || action === 'play' || action === 'yellow') startNext();
+        else if (action === 'back' || action === 'stop' || action === 'red') askStop();
+        return true;
+      }
+      if (ended()) {
         if (audio.alarmPlaying && !silenced) {
           silence();
           render();
@@ -376,6 +500,9 @@ export function timerRunScreen(ctx, params) {
         case 'stop':
         case 'red':
           askStop();
+          break;
+        case 'yellow':
+          if (run) skipStep();
           break;
         default:
           break; // digits, colours: nothing while running

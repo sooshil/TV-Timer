@@ -13,7 +13,7 @@ export function homeScreen(ctx) {
   const header = createHeader(ctx, { title: t('app.name'), logo: true });
 
   const open = (id) => {
-    if (id === 'settings' || id === 'timer' || id === 'stopwatch') router.push(id);
+    if (id === 'settings' || id === 'timer' || id === 'stopwatch' || id === 'routines') router.push(id);
     else router.push('soon', { title: t(`home.${id}`) });
   };
   const run = (durationMs) => router.push('run', { durationMs });

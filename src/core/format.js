@@ -62,3 +62,21 @@ export function formatStopwatch(elapsedMs) {
   const main = h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
   return { main, tenths: String(Math.floor((ms % 1000) / 100)) };
 }
+
+/** A length in words for summaries: "55 min", "1 hr 35 min", "12 min 30 s", "30 s". */
+export function formatLength(ms) {
+  const { h, m, s } = splitSeconds(Math.round((ms > 0 ? ms : 0) / 1000));
+  const parts = [];
+  if (h) parts.push(`${h} hr`);
+  if (m) parts.push(`${m} min`);
+  if (s || !parts.length) parts.push(`${s} s`);
+  return parts.join(' ');
+}
+
+/** A step's time in a tight spot: "30m", "1h 30m", "2:30", "45s". */
+export function formatShort(ms) {
+  const { h, m, s } = splitSeconds(Math.round((ms > 0 ? ms : 0) / 1000));
+  if (s) return h || m ? formatCountdown(ms) : `${s}s`;
+  if (h) return m ? `${h}h ${m}m` : `${h}h`;
+  return `${m}m`;
+}

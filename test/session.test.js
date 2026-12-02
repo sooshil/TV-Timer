@@ -28,11 +28,11 @@ describe('session (relaunch)', () => {
   it('has nothing to resume for idle parts or an empty store', () => {
     const storage = createStorage(undefined);
     const clock = createFakeClock();
-    expect(loadSession(storage, clock)).toEqual({ countdown: null, stopwatch: null, recents: [] });
+    expect(loadSession(storage, clock)).toEqual({ countdown: null, stopwatch: null, routine: null, recents: [] });
     saveSession(storage, clock, { countdown: cd.create(MIN), stopwatch: sw.create() });
-    expect(storage.read(SESSION_KEY, SESSION_VERSION)).toEqual({ countdown: null, stopwatch: null, recents: [] });
+    expect(storage.read(SESSION_KEY, SESSION_VERSION)).toEqual({ countdown: null, stopwatch: null, routine: null, recents: [] });
     storage.write(SESSION_KEY, SESSION_VERSION, { countdown: cd.create(MIN), stopwatch: sw.create(), recents: 'x' });
-    expect(loadSession(storage, clock)).toEqual({ countdown: null, stopwatch: null, recents: [] });
+    expect(loadSession(storage, clock)).toEqual({ countdown: null, stopwatch: null, routine: null, recents: [] });
   });
 });
 
@@ -61,5 +61,19 @@ describe('clock', () => {
     expect(clampDuration(1500.4)).toBe(1500);
     expect(clampDuration(undefined)).toBe(0);
     expect(clampDuration(MAX_DURATION_MS * 2)).toBe(MAX_DURATION_MS);
+  });
+});
+
+describe('routine in the session', () => {
+  it('saves a running routine and brings it back', async () => {
+    const rt = await import('../src/core/routine.js');
+    const storage = createStorage(undefined);
+    const clock = createFakeClock();
+    const routine = rt.sanitize({ id: 'r1', steps: [{ pic: 'play', ms: MIN }, { pic: 'bed', ms: MIN }], advance: 'auto' });
+    saveSession(storage, clock, { countdown: null, stopwatch: null, routine: rt.start(routine, clock), recents: [] });
+    clock.advance(90_000);
+    const back = loadSession(storage, clock).routine;
+    expect(back.index).toBe(1);
+    expect(back.cd.endAt - clock.now()).toBe(30_000);
   });
 });

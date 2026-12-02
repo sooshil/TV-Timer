@@ -15,6 +15,10 @@ const PATHS = {
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
   again: '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  next: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  dial: '<path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/>',
 };
 
 /** SVG markup string for an icon. */

@@ -2,9 +2,11 @@
 // restarted the app from scratch, so a running timer or stopwatch is saved at
 // every state change (not every tick) and restored at launch.
 //
-// Stored under "tvtimer.session": { countdown, stopwatch, recents }.
+// Stored under "tvtimer.session": { countdown, stopwatch, routine, recents }.
+// A running routine keeps its current step's countdown inside `routine`.
 
 import * as countdown from '../core/countdown.js';
+import * as routine from '../core/routine.js';
 import * as stopwatch from '../core/stopwatch.js';
 import { cleanRecents } from '../core/recents.js';
 
@@ -20,9 +22,11 @@ export function loadSession(storage, clock) {
   const data = storage.read(SESSION_KEY, SESSION_VERSION, MIGRATIONS) || {};
   const c = countdown.restore(data.countdown, clock);
   const s = stopwatch.restore(data.stopwatch, clock);
+  const r = routine.restore(data.routine, clock);
   return {
     countdown: c && c.status !== 'idle' ? c : null,
     stopwatch: s && s.status !== 'idle' ? s : null,
+    routine: r,
     recents: cleanRecents(data.recents),
   };
 }
@@ -31,9 +35,11 @@ export function loadSession(storage, clock) {
 export function saveSession(storage, clock, session) {
   const c = session.countdown;
   const s = session.stopwatch;
+  const r = session.routine;
   return storage.write(SESSION_KEY, SESSION_VERSION, {
     countdown: c && c.status !== 'idle' ? countdown.serialize(c, clock) : null,
     stopwatch: s && s.status !== 'idle' ? stopwatch.serialize(s, clock) : null,
+    routine: r ? routine.serialize(r, clock) : null,
     recents: session.recents || [],
   });
 }

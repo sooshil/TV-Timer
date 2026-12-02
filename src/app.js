@@ -1,6 +1,5 @@
 // App bootstrap: builds the services, applies settings to the page, and
-// starts the router on Home (timer, stopwatch, settings; Until and Routines
-// arrive in v1.1).
+// starts the router on Home (timer, stopwatch, routines, settings).
 
 import { createClock } from './core/clock.js';
 import { listenKeys, registerKeys } from './platform/keys.js';
@@ -8,6 +7,7 @@ import { createScreensaver } from './platform/screensaver.js';
 import { exitApp } from './platform/tizen.js';
 import { createAudio } from './services/audio.js';
 import { createI18n } from './services/i18n.js';
+import { loadRoutines, saveRoutines } from './services/routines.js';
 import { loadSession, saveSession } from './services/session.js';
 import { createSettings } from './services/settings.js';
 import { createStorage } from './services/storage.js';
@@ -16,7 +16,10 @@ import { createFocus } from './ui/focus.js';
 import { createRouter } from './ui/router.js';
 import { homeScreen, soonScreen } from './ui/screens/home.js';
 import { aboutScreen, presetsScreen } from './ui/screens/presets.js';
+import { routineBuilderScreen } from './ui/screens/routine-builder.js';
+import { routinesScreen } from './ui/screens/routines.js';
 import { settingsScreen } from './ui/screens/settings.js';
+import { stepPictureScreen, stepTimeScreen } from './ui/screens/step-edit.js';
 import { stopwatchScreen } from './ui/screens/stopwatch.js';
 import { timerRunScreen } from './ui/screens/timer-run.js';
 import { timerSetupScreen } from './ui/screens/timer-setup.js';
@@ -51,6 +54,12 @@ function start() {
     // What survives a relaunch: the running timer and recent durations.
     session,
     persist: () => saveSession(storage, clock, session),
+    // Saved routines; saveRoutines() replaces the list and stores it.
+    routines: loadRoutines(storage),
+    saveRoutines(list) {
+      ctx.routines = list;
+      saveRoutines(storage, list);
+    },
     version: __APP_VERSION__,
     toast: createToaster(document.getElementById('layers')),
     router: null,
@@ -59,7 +68,7 @@ function start() {
   const router = createRouter({
     screensEl: document.getElementById('screens'),
     layersEl: document.getElementById('layers'),
-    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen, stopwatch: stopwatchScreen, presets: presetsScreen, about: aboutScreen },
+    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen, stopwatch: stopwatchScreen, routines: routinesScreen, builder: routineBuilderScreen, stepPicture: stepPictureScreen, stepTime: stepTimeScreen, presets: presetsScreen, about: aboutScreen },
     ctx,
     focus: createFocus(),
     onExit() {
@@ -77,7 +86,8 @@ function start() {
   // stopwatch straight back on screen (decided 2026-12-01, REWRITE_PLAN §9).
   // With both, the timer goes on top; Back from it shows the stopwatch.
   if (session.stopwatch) router.push('stopwatch', { state: session.stopwatch });
-  if (session.countdown) router.push('run', { state: session.countdown });
+  if (session.routine) router.push('run', { run: session.routine });
+  else if (session.countdown) router.push('run', { state: session.countdown });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

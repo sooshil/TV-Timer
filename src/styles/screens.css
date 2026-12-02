@@ -1054,3 +1054,702 @@
 .sw.is-dim .sw__body {
   opacity: 0.6;
 }
+
+/* ---------- Step pictures ---------- */
+
+.pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ---------- Routines list (mockup "Routines") ---------- */
+
+.routines__body {
+  flex-grow: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0 -16px; /* room for the focus ring */
+  padding: 0 16px;
+}
+
+.routines__head {
+  margin: 32px 0 20px;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.routines__note {
+  font-weight: 700;
+  color: var(--faint);
+}
+
+.rgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-gap: 32px;
+  padding-bottom: 8px;
+}
+
+.rcard {
+  height: 270px;
+  padding: 32px 40px;
+  border-radius: 36px;
+  background: var(--surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.rcard:focus {
+  background: var(--surface-2);
+}
+
+.rcard--ready {
+  height: 200px;
+}
+
+.rcard__name {
+  font-size: 42px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.rcard__pics {
+  display: flex;
+  align-items: center;
+}
+
+.rcard__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rcard__time {
+  margin-top: 4px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.rcard__arrow {
+  display: flex;
+  margin: 0 10px 28px;
+  color: var(--faint);
+}
+
+.rcard__more {
+  margin: 0 0 28px 14px;
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--muted);
+}
+
+.rcard__summary {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.rcard__meta {
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rcard--new {
+  background: transparent;
+  border: 4px dashed var(--border);
+  align-items: center;
+  justify-content: center;
+}
+
+.rcard__plus,
+.bcard__plus {
+  width: 104px;
+  height: 104px;
+  border-radius: 52px;
+  margin-bottom: 20px;
+  background: var(--accent);
+  color: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.routines .hints {
+  margin-top: 24px;
+}
+
+.hint--note {
+  color: var(--faint);
+}
+
+/* ---------- Routine builder (mockup "Routine builder") ---------- */
+
+.builder__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.builder__titles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.builder__title {
+  margin: 0 0 8px;
+  font-size: 64px;
+  font-weight: 900;
+}
+
+.bname {
+  padding: 6px 16px;
+  margin-left: -16px;
+  border-radius: 18px;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: left;
+}
+
+.bname__val {
+  color: var(--text);
+  font-weight: 900;
+}
+
+.builder__total {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.bstrip {
+  margin: 40px -16px 0;
+  padding: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.bstrip__inner {
+  display: flex;
+  align-items: center;
+}
+
+[data-motion="subtle"] .bstrip__inner,
+[data-motion="full"] .bstrip__inner {
+  transition: transform 200ms ease-out;
+}
+
+.bcard {
+  width: 260px;
+  height: 300px;
+  flex-shrink: 0;
+  border-radius: 36px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.bcard:focus {
+  background: var(--surface-2);
+}
+
+.bcard__n {
+  margin-bottom: 10px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.bcard__name {
+  margin-top: 12px;
+  max-width: 230px;
+  font-size: 34px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bcard__time {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.bcard--add {
+  background: transparent;
+  border: 4px dashed var(--border);
+}
+
+.bcard--add.is-off {
+  opacity: 0.4;
+}
+
+.bcard.is-moving {
+  outline: var(--focus-width) dashed var(--focus);
+  outline-offset: 6px;
+}
+
+.bstrip__arrow {
+  display: flex;
+  width: 64px;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--faint);
+}
+
+.builder__moving {
+  margin: 8px 0 0;
+  height: 36px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--focus);
+}
+
+.builder__rows {
+  margin-top: 8px;
+}
+
+.builder__rows .row {
+  height: 88px;
+}
+
+.seg {
+  display: flex;
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--bg);
+}
+
+.seg__opt {
+  padding: 10px 26px;
+  border-radius: 18px;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.seg__opt.is-on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 900;
+}
+
+.builder__buttons {
+  margin-top: auto;
+  display: flex;
+}
+
+.bbtn {
+  height: 104px;
+  min-width: 260px;
+  padding: 0 40px;
+  margin-right: 24px;
+  border-radius: 32px;
+  background: var(--surface-2);
+  font-size: 42px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bbtn svg {
+  margin-right: 16px;
+}
+
+.bbtn--primary {
+  min-width: 480px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.bbtn--plain {
+  background: transparent;
+  color: var(--muted);
+}
+
+.builder .hints {
+  margin-top: 24px;
+}
+
+/* ---------- Step picture and time (mockups "Add step") ---------- */
+
+.step__head {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.step__context {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step__title {
+  margin: 6px 0 0;
+  font-size: 64px;
+  font-weight: 900;
+}
+
+.ptiles {
+  margin-top: 44px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-gap: 24px;
+}
+
+.ptile {
+  height: 300px;
+  border-radius: 32px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ptile:focus {
+  background: var(--surface-2);
+}
+
+.ptile__name {
+  margin-top: 22px;
+  font-size: 36px;
+  font-weight: 900;
+}
+
+.step__foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.step__foot .hints {
+  margin-top: 0;
+}
+
+.step__type,
+.stime__dial {
+  border: 3px solid var(--border);
+  color: var(--text-2);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step__type {
+  height: 84px;
+  padding: 0 36px;
+  border-radius: 26px;
+  font-size: 30px;
+}
+
+.step__type svg,
+.stime__dial svg {
+  margin-right: 16px;
+}
+
+.stime__body {
+  margin-top: 44px;
+  display: flex;
+}
+
+.stime__card {
+  width: 420px;
+  height: 520px;
+  flex-shrink: 0;
+  margin-right: 56px;
+  border-radius: 40px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.stime__name {
+  margin: 28px 0 12px;
+  max-width: 380px;
+  font-size: 52px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.stime__change {
+  padding: 8px 20px;
+  border-radius: 16px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.stime__quick,
+.stime__wheel {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.stime__wheel,
+.step.is-dial .stime__quick {
+  display: none;
+}
+
+.step.is-dial .stime__wheel {
+  display: flex;
+}
+
+.stime__chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-gap: 24px;
+}
+
+.chip-time {
+  height: 148px;
+  border-radius: 32px;
+  background: var(--surface);
+  font-size: 60px;
+  font-weight: 900;
+}
+
+.chip-time:focus {
+  background: var(--surface-2);
+}
+
+.chip-time.is-on {
+  box-shadow: inset 0 0 0 4px var(--accent);
+}
+
+.chip-time__unit {
+  font-size: 32px;
+  color: var(--muted);
+}
+
+.stime__dial {
+  margin-top: 24px;
+  height: 148px;
+  border-radius: 32px;
+  font-size: 40px;
+}
+
+.stime__wheel .start {
+  margin-top: 32px;
+}
+
+.stime__foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+}
+
+.stime__summary {
+  flex-grow: 1;
+  min-width: 0;
+  height: 108px;
+  margin-right: 40px;
+  padding: 0 36px;
+  border-radius: 30px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font);
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.stime__label {
+  margin-right: 18px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.stime__arrow {
+  margin: 0 16px;
+  color: var(--faint);
+}
+
+.stime__summary .is-this {
+  color: var(--accent);
+  font-weight: 900;
+}
+
+.stime__total {
+  margin-left: auto;
+  padding-left: 24px;
+  color: var(--text);
+  font-weight: 900;
+}
+
+.stime__confirm {
+  width: 400px;
+  height: 108px;
+  flex-shrink: 0;
+  border-radius: 32px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 44px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stime__confirm svg {
+  margin-right: 16px;
+}
+
+/* ---------- Typing a name ---------- */
+
+.text-field {
+  width: 100%;
+  height: 112px;
+  margin-top: 24px;
+  padding: 0 32px;
+  border: 3px solid var(--border);
+  border-radius: 28px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 48px;
+  font-weight: 800;
+}
+
+.dialog--text .dialog__body {
+  margin-top: 20px;
+  font-size: 28px;
+}
+
+/* ---------- Running a routine: Now / Next, and between steps ---------- */
+
+.nownext {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+}
+
+.run--frame .nownext {
+  left: 48px;
+  top: 40px;
+}
+
+.nn {
+  display: flex;
+  align-items: center;
+  padding: 10px 28px 10px 10px;
+  border-radius: 44px;
+  background: var(--surface-2);
+}
+
+.nn--next {
+  background: transparent;
+  border: 3px solid var(--surface-2);
+}
+
+.nn__text {
+  display: flex;
+  flex-direction: column;
+  margin-left: 16px;
+}
+
+.nn__k {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.nn__name {
+  max-width: 260px;
+  font-size: 34px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nn--next .nn__name {
+  color: var(--text-2);
+}
+
+.nn__arrow {
+  display: flex;
+  margin: 0 16px;
+  color: var(--faint);
+}
+
+.nn__of {
+  margin-left: 24px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.run.is-done .nownext,
+.run.is-waiting .nownext,
+.run.is-waiting .run__live,
+.run.is-waiting .run__hints,
+.run__wait {
+  display: none;
+}
+
+.run.is-waiting .run__wait {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.wait__title {
+  margin: 56px 0 0;
+  font-size: 140px;
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+}
+
+.wait__btn {
+  display: flex;
+  align-items: center;
+}
+
+.wait__btn svg {
+  margin-right: 18px;
+}

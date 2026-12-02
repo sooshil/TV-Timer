@@ -43,10 +43,10 @@ export function createHeader(ctx, { title, big = false, logo = false }) {
   return { el, start: clock.start, stop: clock.stop };
 }
 
-/** Footer key hints. items: [['OK', 'Select'], ['dot:green', 'Quick timer'], …] */
+/** Footer key hints. items: [['OK', 'Select'], ['dot:green', 'Quick timer'], ['', 'a plain note'], …] */
 export function createHints(items) {
   return h('footer', { class: 'hints' }, items.map(([key, text]) =>
-    h('span', { class: 'hint' },
-      key.indexOf('dot:') === 0 ? h('span', { class: `hint__dot hint__dot--${key.slice(4)}` }) : h('kbd', null, key),
+    h('span', { class: key ? 'hint' : 'hint hint--note' },
+      !key ? null : key.indexOf('dot:') === 0 ? h('span', { class: `hint__dot hint__dot--${key.slice(4)}` }) : h('kbd', null, key),
       text)));
 }

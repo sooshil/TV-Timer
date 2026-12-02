@@ -33,6 +33,8 @@ const BY_CODE = {
   404: 'green',
   405: 'yellow',
   406: 'blue',
+  65376: 'ok', // on-screen keyboard: Done
+  65385: 'back', // on-screen keyboard: Cancel
   // Desktop keyboard
   8: 'back', // Backspace
   27: 'back', // Escape
@@ -71,6 +73,18 @@ export function registerKeys(names = REGISTERED_KEYS) {
   return failed;
 }
 
+// Keys a focused text field needs for editing: Backspace, Space, ◀ ▶,
+// digits. Enter, ▲ ▼ and Return still reach the app.
+const TYPING_CODES = [8, 32, 37, 39];
+
+/** True when the key should go to a focused text field, not the app. */
+export function isTypingKey(e) {
+  const el = e.target;
+  if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return false;
+  const c = e.keyCode;
+  return TYPING_CODES.indexOf(c) !== -1 || (c >= 48 && c <= 57) || (c >= 96 && c <= 105);
+}
+
 /**
  * Listen for keys. onAction(action, { repeat, event }) is called for every
  * key we know; their default browser behaviour (scrolling, history back) is
@@ -78,6 +92,7 @@ export function registerKeys(names = REGISTERED_KEYS) {
  */
 export function listenKeys(onAction, target = document) {
   function handler(e) {
+    if (isTypingKey(e)) return; // let a text field have it
     const hit = decode(e);
     if (!hit) return;
     e.preventDefault();

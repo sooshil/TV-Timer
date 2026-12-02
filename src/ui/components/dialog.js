@@ -39,7 +39,10 @@ export function confirm(router, opts) {
     close = router.openLayer({
       el,
       focusFirst: () => buttons[0].focus(),
-      onAction(action) {
+      onAction(action, info = {}) {
+        // A held key (OK held to open a menu, a child leaning on the remote)
+        // must not press a button in the dialog it just opened.
+        if (info.repeat) return true;
         if (action === 'back') {
           finish(null);
           return true;
