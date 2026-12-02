@@ -231,8 +231,8 @@
 /* ---------- Settings rows ---------- */
 
 .row {
-  height: 104px;
-  margin-bottom: 14px;
+  height: 96px;
+  margin-bottom: 12px;
   padding: 0 36px;
   border-radius: 28px;
   background: var(--surface);

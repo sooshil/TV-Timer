@@ -5,8 +5,9 @@
 // to its default, so a bad value can never break the app. Writing is strict:
 // set() rejects values the schema doesn't allow.
 //
-// Sound ids and accent swatches are provisional until Phases 2 and 5; if they
-// change, add a migration below and bump SETTINGS_VERSION.
+// Once the app ships, renaming a value needs a migration below and a bumped
+// SETTINGS_VERSION. (Accent ids changed in Phase 5, before any release;
+// unknown stored values fall back to the default anyway.)
 
 export const SETTINGS_KEY = 'settings';
 export const SETTINGS_VERSION = 1;
@@ -21,7 +22,7 @@ export const MAX_PRESETS = 12;
 
 export const SCHEMA = {
   'display.theme': oneOf(['midnight', 'daylight', 'oled', 'contrast'], 'midnight'),
-  'display.accent': oneOf(['mint', 'sky', 'violet', 'coral', 'amber', 'rose'], 'mint'),
+  'display.accent': oneOf(['mint', 'sky', 'indigo', 'violet', 'lime', 'pearl'], 'mint'),
   'display.font': oneOf(['rounded', 'classic', 'digital'], 'rounded'),
   'display.timeFormat': oneOf(['compact', 'full'], 'compact'),
   'display.clock': oneOf(['off', '12h', '24h'], 'off'),

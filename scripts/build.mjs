@@ -27,9 +27,17 @@ const DEV_PAGES = ['spike', 'debug'];
 const SERVE = args.has('--serve');
 const TARGET = 'chrome63'; // Tizen 5.0 (2019 TVs) — see docs/REWRITE_PLAN.md §3
 
-const FONTS = ['700', '800', '900'].map((w) => ({
-  from: join(ROOT, `node_modules/@fontsource/nunito/files/nunito-latin-${w}-normal.woff2`),
-  to: `fonts/nunito-latin-${w}-normal.woff2`,
+// Bundled fonts (all OFL): Nunito for the UI and the "Rounded" digits,
+// Inter for "Classic", JetBrains Mono for "Digital" (REWRITE_PLAN §7).
+const FONTS = [
+  ['nunito', 'nunito-latin-700-normal'],
+  ['nunito', 'nunito-latin-800-normal'],
+  ['nunito', 'nunito-latin-900-normal'],
+  ['inter', 'inter-latin-900-normal'],
+  ['jetbrains-mono', 'jetbrains-mono-latin-800-normal'],
+].map(([pkg, file]) => ({
+  from: join(ROOT, `node_modules/@fontsource/${pkg}/files/${file}.woff2`),
+  to: `fonts/${file}.woff2`,
 }));
 
 const BUDGET = { js: 60 * 1024, css: 25 * 1024, fonts: 150 * 1024, sounds: 400 * 1024 };

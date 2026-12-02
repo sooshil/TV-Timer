@@ -15,6 +15,7 @@ import { createToaster } from './ui/components/toast.js';
 import { createFocus } from './ui/focus.js';
 import { createRouter } from './ui/router.js';
 import { homeScreen, soonScreen } from './ui/screens/home.js';
+import { aboutScreen, presetsScreen } from './ui/screens/presets.js';
 import { settingsScreen } from './ui/screens/settings.js';
 import { timerRunScreen } from './ui/screens/timer-run.js';
 import { timerSetupScreen } from './ui/screens/timer-setup.js';
@@ -32,7 +33,7 @@ function start() {
   applyLook(settings);
   audio.setVolume(settings.get('sound.volume'));
   settings.subscribe((changes) => {
-    if ('display.theme' in changes || 'motion.level' in changes || 'display.font' in changes) applyLook(settings);
+    if ('display.theme' in changes || 'motion.level' in changes || 'display.font' in changes || 'display.accent' in changes) applyLook(settings);
     if ('general.language' in changes) i18n.setLang(changes['general.language']);
   });
 
@@ -57,7 +58,7 @@ function start() {
   const router = createRouter({
     screensEl: document.getElementById('screens'),
     layersEl: document.getElementById('layers'),
-    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen },
+    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen, presets: presetsScreen, about: aboutScreen },
     ctx,
     focus: createFocus(),
     onExit() {

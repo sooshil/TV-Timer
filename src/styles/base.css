@@ -39,6 +39,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Digit fonts (Settings → Display → Font). Loaded only when chosen. */
+@font-face {
+  font-family: "Inter";
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+  src: url("fonts/inter-latin-900-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 900; /* the 800 file stands in for 900: one face per font keeps the size down */
+  font-style: normal;
+  font-display: block;
+  src: url("fonts/jetbrains-mono-latin-800-normal.woff2") format("woff2");
+}
+
 button {
   font-family: inherit;
   color: inherit;
@@ -50,6 +66,7 @@ button {
 
 /* Every numeral the app shows must not change width as it ticks. */
 .digits {
+  font-family: var(--digits-font);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }

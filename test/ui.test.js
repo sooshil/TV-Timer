@@ -11,6 +11,7 @@ import { createFocus, pickNext } from '../src/ui/focus.js';
 import { icon, ICON_NAMES } from '../src/ui/icons.js';
 import { createRouter } from '../src/ui/router.js';
 import { homeScreen, soonScreen } from '../src/ui/screens/home.js';
+import { aboutScreen, presetsScreen } from '../src/ui/screens/presets.js';
 import { settingsScreen } from '../src/ui/screens/settings.js';
 import { rowLabel, SECTIONS, stepValue, valueLabel } from '../src/ui/screens/settings-model.js';
 import { applyLook, fitScale, fitStage } from '../src/ui/stage.js';
@@ -149,6 +150,8 @@ function makeApp(extraScreens = {}) {
       soon: soonScreen,
       timer: () => ({ el: h('div') }),
       run: (c, p) => ({ el: h('div', { 'data-ms': p.durationMs }) }),
+      presets: presetsScreen,
+      about: aboutScreen,
     }, extraScreens),
     ctx,
     focus: createFocus(),
@@ -444,8 +447,12 @@ describe('settings screen', () => {
     expect(settings.get('display.theme')).toBe('midnight');
     expect(ctx.toast.show).toHaveBeenCalledWith('Settings reset');
     router.dispatch('down'); // About row
-    router.dispatch('ok'); // info rows do nothing
     expect(rows()[2].textContent).toContain('Version 9.9.9');
+    router.dispatch('ok'); // opens About
+    expect(router.current).toBe('about');
+    expect(document.querySelector('.about__lead').textContent).toBe('Timer, version 9.9.9');
+    router.dispatch('back');
+    expect(router.current).toBe('settings');
   });
 
   it('starts from the section list when the nav has lost focus', () => {

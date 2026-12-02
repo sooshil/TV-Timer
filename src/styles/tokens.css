@@ -81,6 +81,7 @@
 
 :root {
   --font: "Nunito", "Samsung One", "Tizen Sans", sans-serif;
+  --digits-font: var(--font);
   --radius-s: 14px;
   --radius-m: 28px;
   --radius-l: 36px;
@@ -89,3 +90,30 @@
   --safe-x: 96px;
   --safe-y: 54px;
 }
+
+/* Digit fonts: <html data-font="rounded|classic|digital">. */
+[data-font="classic"] {
+  --digits-font: "Inter", "Nunito", sans-serif;
+}
+
+[data-font="digital"] {
+  --digits-font: "JetBrains Mono", "Nunito", monospace;
+}
+
+/* Accent colours: <html data-accent="...">. The accent is also the ring's
+   "calm" colour, so the swatches avoid the amber and coral used for
+   "getting close" and "almost done". Mint is each theme's own default
+   above. High Contrast keeps its yellow whatever the accent. */
+[data-accent="sky"] { --accent: #5CC8FF; --phase-calm: #5CC8FF; }
+[data-accent="indigo"] { --accent: #8B9CFF; --phase-calm: #8B9CFF; }
+[data-accent="violet"] { --accent: #C38BFA; --phase-calm: #C38BFA; }
+[data-accent="lime"] { --accent: #A3E635; --phase-calm: #A3E635; }
+[data-accent="pearl"] { --accent: #E3E8F4; --phase-calm: #E3E8F4; }
+
+[data-theme="daylight"][data-accent="sky"] { --accent: #0369A1; --phase-calm: #0369A1; }
+[data-theme="daylight"][data-accent="indigo"] { --accent: #4F46E5; --phase-calm: #4F46E5; }
+[data-theme="daylight"][data-accent="violet"] { --accent: #7C3AED; --phase-calm: #7C3AED; }
+[data-theme="daylight"][data-accent="lime"] { --accent: #4D7C0F; --phase-calm: #4D7C0F; }
+[data-theme="daylight"][data-accent="pearl"] { --accent: #334155; --phase-calm: #334155; }
+
+[data-theme="contrast"][data-accent] { --accent: #FFE600; --phase-calm: #FFE600; }

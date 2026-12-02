@@ -24,4 +24,5 @@ export function applyLook(settings, root = document.documentElement) {
   root.setAttribute('data-theme', settings.get('display.theme'));
   root.setAttribute('data-motion', settings.get('motion.level'));
   root.setAttribute('data-font', settings.get('display.font'));
+  root.setAttribute('data-accent', settings.get('display.accent'));
 }

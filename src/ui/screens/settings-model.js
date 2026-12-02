@@ -4,8 +4,9 @@
 // Row kinds:
 //   choice  ◀ value ▶ — Left/Right step through `values` (no wrap-around)
 //   toggle  a switch — OK flips, Left = off, Right = on
+//   cards   like choice, shown as picture cards (Progress style)
 //   action  OK runs it (Reset all settings)
-//   info    shows text only (About)
+//   link    OK opens another screen (Quick picks editor, About)
 
 import { SCHEMA } from '../../services/settings.js';
 
@@ -20,7 +21,7 @@ export const SECTIONS = [
   {
     id: 'progress',
     rows: [
-      choice('progress.style'),
+      { key: 'progress.style', kind: 'cards', values: SCHEMA['progress.style'].values },
       toggle('progress.colorPhases', 'set.progress.colorPhases.note'),
       choice('progress.closeAt', [10, 15, 20, 25, 30, 40, 50]),
       choice('progress.almostAt', [5, 10, 15, 20]),
@@ -39,14 +40,21 @@ export const SECTIONS = [
     ],
   },
   { id: 'motion', rows: [choice('motion.level'), toggle('motion.celebrate')] },
-  { id: 'timer', rows: [toggle('timer.overtime', 'set.timer.overtime.note'), toggle('timer.rememberLast')] },
+  {
+    id: 'timer',
+    rows: [
+      toggle('timer.overtime', 'set.timer.overtime.note'),
+      toggle('timer.rememberLast'),
+      { key: 'presets', kind: 'link', screen: 'presets', label: 'settings.presets' },
+    ],
+  },
   { id: 'screen', rows: [toggle('screen.keepAwake'), toggle('screen.burnIn', 'set.screen.burnIn.note')] },
   {
     id: 'general',
     rows: [
       choice('general.language'),
       { key: 'reset', kind: 'action', label: 'settings.reset', note: 'settings.resetNote' },
-      { key: 'about', kind: 'info', label: 'settings.about' },
+      { key: 'about', kind: 'link', screen: 'about', label: 'settings.about' },
     ],
   },
 ];
@@ -82,4 +90,10 @@ export function stepValue(values, current, dir) {
     return next;
   }
   return values[0];
+}
+
+/** Quick picks summary for the Settings row: "1, 2, 5, 10, 15 … 90 min". */
+export function presetsSummary(presets) {
+  const shown = presets.length > 6 ? presets.slice(0, 5).join(', ') + ' … ' + presets[presets.length - 1] : presets.join(', ');
+  return `${shown} min`;
 }

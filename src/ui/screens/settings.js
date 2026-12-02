@@ -11,8 +11,10 @@
 
 import { confirm } from '../components/dialog.js';
 import { h, setText, toggleClass } from '../dom.js';
+import { icon } from '../icons.js';
 import { createHeader, createHints } from './header.js';
-import { rowLabel, SECTIONS, stepValue, valueLabel } from './settings-model.js';
+import { stylePreview } from '../components/style-previews.js';
+import { presetsSummary, rowLabel, SECTIONS, stepValue, valueLabel } from './settings-model.js';
 
 export function settingsScreen(ctx) {
   const { t, settings, router } = ctx;
@@ -50,13 +52,38 @@ export function settingsScreen(ctx) {
         toggleClass(value, 'is-on', on);
         value.setAttribute('aria-checked', String(on));
       };
-    } else if (row.kind === 'info') {
-      value = h('span', { class: 'row__value row__value--muted' }, t('settings.version', { v: ctx.version }));
+    } else if (row.kind === 'cards') {
+      return buildCards(row, label);
+    } else if (row.kind === 'link') {
+      const summary = h('span', { class: 'row__val row__val--muted' });
+      value = h('span', { class: 'row__value' }, summary, h('span', { class: 'row__arrow' }, '▶'));
+      update = () => setText(summary, row.key === 'presets'
+        ? presetsSummary(settings.get('timer.presets'))
+        : t('settings.version', { v: ctx.version }));
     } else {
       value = null;
     }
 
     const el = h('div', { class: 'row focusable', tabindex: '-1' }, text, value);
+    update();
+    return { row, el, update };
+  }
+
+  // Progress style: a strip of picture cards; ◀▶ pick one, the line under
+  // the cards says what it's good for.
+  function buildCards(row, label) {
+    const cards = row.values.map((v) => h('span', { class: 'card', data: { value: v } },
+      h('span', { class: 'card__check', html: icon('check', 22, 3.4) }),
+      h('span', { class: 'card__pic', html: stylePreview(v) }),
+      h('span', { class: 'card__name' }, valueLabel(row.key, v, t))));
+    const note = h('span', { class: 'cards__note' });
+    const el = h('div', { class: 'row row--cards focusable', tabindex: '-1' },
+      label, h('span', { class: 'cards' }, cards), note);
+    const update = () => {
+      const v = settings.get(row.key);
+      cards.forEach((c) => toggleClass(c, 'is-on', c.getAttribute('data-value') === v));
+      setText(note, t(`set.progress.style.${v}.note`));
+    };
     update();
     return { row, el, update };
   }
@@ -89,7 +116,7 @@ export function settingsScreen(ctx) {
     if (row.kind === 'toggle') {
       const want = dir === 0 ? !settings.get(row.key) : dir > 0;
       settings.set(row.key, want);
-    } else if (row.kind === 'choice') {
+    } else if (row.kind === 'choice' || row.kind === 'cards') {
       const next = stepValue(row.values, settings.get(row.key), dir);
       if (next === undefined) return;
       if (!settings.set(row.key, next) && row.key === 'progress.almostAt') ctx.toast.show(t('settings.almostTooHigh'));
@@ -138,7 +165,10 @@ export function settingsScreen(ctx) {
   return {
     el,
     focusFirst: () => navItems[0].focus(),
-    onShow: header.start,
+    onShow() {
+      rowEls.forEach((r) => r.update()); // e.g. back from the Quick picks editor
+      header.start();
+    },
     onHide: header.stop,
     destroy: unsubscribe,
     onAction(action) {
@@ -167,6 +197,7 @@ export function settingsScreen(ctx) {
       else if (action === 'ok') {
         if (r.row.kind === 'toggle') change(r, 0);
         else if (r.row.kind === 'action') runAction(r.row);
+        else if (r.row.kind === 'link') router.push(r.row.screen);
       } else return false;
       return true;
     },
