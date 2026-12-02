@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { clampDuration, createClock, createFakeClock, MAX_DURATION_MS } from '../src/core/clock.js';
+import * as cd from '../src/core/countdown.js';
+import { addRecent, cleanRecents } from '../src/core/recents.js';
+import * as sw from '../src/core/stopwatch.js';
+import { loadSession, saveSession, SESSION_KEY, SESSION_VERSION } from '../src/services/session.js';
+import { createStorage } from '../src/services/storage.js';
+
+const MIN = 60_000;
+
+describe('session (relaunch)', () => {
+  it('restores a running timer and stopwatch after the app restarts', () => {
+    const storage = createStorage(undefined);
+    const clock = createFakeClock();
+    const timer = cd.start(cd.create(10 * MIN), clock);
+    const watch = sw.start(sw.create(), clock);
+    clock.advance(MIN);
+    saveSession(storage, clock, { countdown: timer, stopwatch: watch, recents: [10 * MIN] });
+
+    // Home → reopen: new process, monotonic clock restarts, 30 s of real time passed.
+    const later = createFakeClock(5, clock.epoch() + 30_000);
+    const s = loadSession(storage, later);
+    expect(cd.remaining(s.countdown, later)).toBe(8.5 * MIN);
+    expect(sw.elapsed(s.stopwatch, later)).toBe(1.5 * MIN);
+    expect(s.recents).toEqual([10 * MIN]);
+  });
+
+  it('has nothing to resume for idle parts or an empty store', () => {
+    const storage = createStorage(undefined);
+    const clock = createFakeClock();
+    expect(loadSession(storage, clock)).toEqual({ countdown: null, stopwatch: null, recents: [] });
+    saveSession(storage, clock, { countdown: cd.create(MIN), stopwatch: sw.create() });
+    expect(storage.read(SESSION_KEY, SESSION_VERSION)).toEqual({ countdown: null, stopwatch: null, recents: [] });
+    storage.write(SESSION_KEY, SESSION_VERSION, { countdown: cd.create(MIN), stopwatch: sw.create(), recents: 'x' });
+    expect(loadSession(storage, clock)).toEqual({ countdown: null, stopwatch: null, recents: [] });
+  });
+});
+
+describe('recents', () => {
+  it('keeps the last five, newest first, without duplicates', () => {
+    let r = [];
+    for (const m of [5, 10, 5, 15, 20, 25, 30]) r = addRecent(r, m * MIN);
+    expect(r).toEqual([30, 25, 20, 15, 5].map((m) => m * MIN));
+    expect(addRecent(r, 0)).toBe(r);
+  });
+
+  it('cleans stored data', () => {
+    expect(cleanRecents([MIN, MIN, -1, 'x', 1.5, MAX_DURATION_MS + 1, 2 * MIN])).toEqual([MIN, 2 * MIN]);
+    expect(cleanRecents(null)).toEqual([]);
+  });
+});
+
+describe('clock', () => {
+  it('reads performance.now and Date.now', () => {
+    const c = createClock();
+    expect(typeof c.now()).toBe('number');
+    expect(Math.abs(c.epoch() - Date.now())).toBeLessThan(1000);
+  });
+
+  it('clamps durations', () => {
+    expect(clampDuration(1500.4)).toBe(1500);
+    expect(clampDuration(undefined)).toBe(0);
+    expect(clampDuration(MAX_DURATION_MS * 2)).toBe(MAX_DURATION_MS);
+  });
+});

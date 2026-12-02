@@ -289,7 +289,7 @@ Keys are registered via `tizen.tvinputdevice.registerKey` (needs the `tv.inputde
 
 Each phase ends with something that runs on the emulator and passing tests.
 
-**Status (2026-12-01):** Phase 0 is complete on the `v2` branch. Mockups are approved; lint, tests and the build pass; the spike ran on desktop Chromium and a real Tizen 6.0 TV, and every needed check passed (results in [PHASE0_PLATFORM_CHECK.md](PHASE0_PLATFORM_CHECK.md)). The emulator run was skipped as the real TV covered it. Next is Phase 1 (core engine).
+**Status (2026-12-01):** Phases 0 and 1 are complete on the `v2` branch. Phase 0: mockups approved, tooling in place, and the spike passed on a real Tizen 6.0 TV ([PHASE0_PLATFORM_CHECK.md](PHASE0_PLATFORM_CHECK.md)). Phase 1: `core/` (clock, format, countdown, stopwatch, ticker, recents) and `services/` (storage, settings, session) with 92 tests at ~99 % coverage (`npm run coverage`). Open product question for Phase 4: on relaunch, resume a running timer automatically or ask first. Next is Phase 2 (platform & services).
 
 The mockups added two things that aren't reflected in the table below:
 - The **Frame** progress style, alongside Pie and Blocks.
