@@ -58,7 +58,7 @@ describe('progress style cards', () => {
     router.dispatch('right');
     expect(settings.get('progress.style')).toBe('pie');
     expect($('.card.is-on').getAttribute('data-value')).toBe('pie');
-    expect($('.cards__note').textContent).toContain('Coming soon');
+    expect($('.cards__note').textContent).toMatch(/^Pie:/);
     router.dispatch('right');
     expect($('.cards__note').textContent).toMatch(/^Bar:/);
   });

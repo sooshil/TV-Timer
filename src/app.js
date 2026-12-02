@@ -1,6 +1,6 @@
 // App bootstrap: builds the services, applies settings to the page, and
-// starts the router on Home. Phase 4: Home, timer setup, running timer,
-// Settings; the stopwatch arrives in Phase 6.
+// starts the router on Home (timer, stopwatch, settings; Until and Routines
+// arrive in v1.1).
 
 import { createClock } from './core/clock.js';
 import { listenKeys, registerKeys } from './platform/keys.js';
@@ -17,6 +17,7 @@ import { createRouter } from './ui/router.js';
 import { homeScreen, soonScreen } from './ui/screens/home.js';
 import { aboutScreen, presetsScreen } from './ui/screens/presets.js';
 import { settingsScreen } from './ui/screens/settings.js';
+import { stopwatchScreen } from './ui/screens/stopwatch.js';
 import { timerRunScreen } from './ui/screens/timer-run.js';
 import { timerSetupScreen } from './ui/screens/timer-setup.js';
 import { applyLook, fitStage } from './ui/stage.js';
@@ -58,7 +59,7 @@ function start() {
   const router = createRouter({
     screensEl: document.getElementById('screens'),
     layersEl: document.getElementById('layers'),
-    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen, presets: presetsScreen, about: aboutScreen },
+    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen, stopwatch: stopwatchScreen, presets: presetsScreen, about: aboutScreen },
     ctx,
     focus: createFocus(),
     onExit() {
@@ -72,8 +73,10 @@ function start() {
   registerKeys();
   listenKeys((action, info) => router.dispatch(action, info));
   router.push('home');
-  // The TV restarts the app on Home → reopen: put a running timer straight
-  // back on screen (decided 2026-12-01, REWRITE_PLAN §9).
+  // The TV restarts the app on Home → reopen: put a running timer or
+  // stopwatch straight back on screen (decided 2026-12-01, REWRITE_PLAN §9).
+  // With both, the timer goes on top; Back from it shows the stopwatch.
+  if (session.stopwatch) router.push('stopwatch', { state: session.stopwatch });
   if (session.countdown) router.push('run', { state: session.countdown });
 }
 

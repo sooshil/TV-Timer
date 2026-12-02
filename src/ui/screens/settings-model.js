@@ -46,6 +46,7 @@ export const SECTIONS = [
       toggle('timer.overtime', 'set.timer.overtime.note'),
       toggle('timer.rememberLast'),
       { key: 'presets', kind: 'link', screen: 'presets', label: 'settings.presets' },
+      toggle('stopwatch.tenths'),
     ],
   },
   { id: 'screen', rows: [toggle('screen.keepAwake'), toggle('screen.burnIn', 'set.screen.burnIn.note')] },

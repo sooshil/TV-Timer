@@ -4,13 +4,15 @@ import * as cd from '../src/core/countdown.js';
 import { createI18n } from '../src/services/i18n.js';
 import { createSettings } from '../src/services/settings.js';
 import { createStorage } from '../src/services/storage.js';
-import { createBar, createRing, RING_C } from '../src/ui/components/progress.js';
+import { createConfetti } from '../src/ui/components/confetti.js';
+import { blockCount, blocksLit, createBar, createBlocks, createFrame, createPie, createRing, frameLength, piePath, RING_C } from '../src/ui/components/progress.js';
 import { createWheel, splitMs, typeDigit } from '../src/ui/components/wheel.js';
 import { createFocus } from '../src/ui/focus.js';
 import { createRouter } from '../src/ui/router.js';
 import { homeScreen, soonScreen } from '../src/ui/screens/home.js';
 import { settingsScreen } from '../src/ui/screens/settings.js';
-import { barDigitSize, ringDigitSize, timerRunScreen, warningPoints } from '../src/ui/screens/timer-run.js';
+import { lapText, stopwatchDigitSize, stopwatchScreen } from '../src/ui/screens/stopwatch.js';
+import { barDigitSize, pieDigitSize, ringDigitSize, timerRunScreen, warningPoints } from '../src/ui/screens/timer-run.js';
 import { presetLabel, timerSetupScreen } from '../src/ui/screens/timer-setup.js';
 
 const MIN = 60_000;
@@ -63,7 +65,7 @@ function makeApp({ settings: preset = {}, session = {} } = {}) {
   const router = createRouter({
     screensEl: document.getElementById('screens'),
     layersEl: document.getElementById('layers'),
-    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen },
+    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen, stopwatch: stopwatchScreen },
     ctx,
     focus: createFocus(),
     onExit,
@@ -82,6 +84,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  localStorage.clear(); // settings live in happy-dom's localStorage; don't leak between tests
   document.body.innerHTML = '';
 });
 
@@ -393,8 +396,6 @@ describe('running timer', () => {
     startTimer(MIN, { settings: { 'progress.style': 'none' } });
     expect($('.run').className).toContain('run--none');
     expect($('.bar')).toBeNull();
-    startTimer(MIN, { settings: { 'progress.style': 'pie' } }); // until Phase 6
-    expect($('.run').className).toContain('run--ring');
   });
 
   it('hints fade after 5 s and come back on a key', () => {
@@ -492,5 +493,256 @@ describe('relaunch and visibility', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     expect(text('.run__digits')).toBe('4:59');
     delete document.visibilityState;
+  });
+});
+
+describe('pie, frame and blocks', () => {
+  it('pie slices and block counts', () => {
+    expect(piePath(0)).toBe('');
+    expect(piePath(1)).toMatch(/^M400 70 A330/);
+    expect(piePath(0.25)).toBe('M400 400 L400 70 A330 330 0 0 1 730.00 400.00 Z');
+    expect(piePath(0.75)).toContain(' 0 1 1 ');
+    expect(blockCount(5 * MIN)).toBe(5);
+    expect(blockCount(12 * MIN)).toBe(12);
+    expect(blockCount(MIN)).toBe(10);
+    expect(blockCount(90_000)).toBe(10);
+    expect(blockCount(30 * MIN)).toBe(10);
+    expect(blocksLit(1, 5)).toBe(5);
+    expect(blocksLit(0.8, 5)).toBe(4); // exactly 4 minutes left: 4 tiles
+    expect(blocksLit(0.79, 5)).toBe(4);
+    expect(blocksLit(0.01, 5)).toBe(1);
+    expect(blocksLit(0, 5)).toBe(0);
+    expect(frameLength()).toBeCloseTo(2 * 1664 + 2 * 792 + 2 * Math.PI * 64, 5);
+    expect(pieDigitSize('45')).toBe(320);
+    expect(pieDigitSize('12:34')).toBe(240);
+    expect(pieDigitSize('1:00:00')).toBe(150);
+  });
+
+  it('pie and frame write only on a visible change', () => {
+    const pie = createPie();
+    const fill = pie.el.querySelector('.pie__fill');
+    pie.update(1, 'calm');
+    const d = fill.getAttribute('d');
+    pie.update(0.99999, 'calm'); // well under a pixel
+    expect(fill.getAttribute('d')).toBe(d);
+    pie.update(0.5, 'close');
+    expect(fill.getAttribute('d')).not.toBe(d);
+    expect(fill.getAttribute('class')).toBe('pie__fill phase-close');
+    pie.update(0, 'almost');
+    expect(fill.getAttribute('d')).toBe('');
+
+    const frame = createFrame();
+    const ff = frame.el.querySelector('.frame__fill');
+    frame.update(1, 'calm');
+    expect(ff.getAttribute('stroke-dashoffset')).toBe('0.00');
+    frame.update(0.99999, 'calm');
+    expect(ff.getAttribute('stroke-dashoffset')).toBe('0.00');
+    frame.update(0.5, 'calm');
+    expect(Number(ff.getAttribute('stroke-dashoffset'))).toBeCloseTo(frameLength() / 2, 1);
+    frame.update(0, 'almost');
+    expect(ff.style.opacity).toBe('0');
+    expect(ff.getAttribute('class')).toBe('frame__fill phase-almost');
+  });
+
+  it('blocks go out one by one and rebuild when the total changes', () => {
+    const b = createBlocks();
+    b.update(1, 'calm', 5 * MIN);
+    expect(b.el.querySelectorAll('.block').length).toBe(5);
+    expect(b.el.querySelectorAll('.is-out').length).toBe(0);
+    b.update(0.6, 'calm', 5 * MIN);
+    expect(b.el.querySelectorAll('.is-out').length).toBe(2);
+    expect(b.el.getAttribute('aria-valuenow')).toBe('3');
+    b.update(0.6, 'close', 5 * MIN);
+    expect(b.el.getAttribute('class')).toBe('blocks blocks--close');
+    b.update(0.5, 'close', 6 * MIN); // +1 min: six tiles now
+    expect(b.el.querySelectorAll('.block').length).toBe(6);
+    expect(b.el.querySelectorAll('.is-out').length).toBe(3);
+  });
+
+  function start(style, ms = 5 * MIN) {
+    const app = makeApp({ settings: { 'progress.style': style } });
+    app.router.push('home');
+    app.router.push('run', { durationMs: ms });
+    return app;
+  }
+
+  it('each style runs the real visual', () => {
+    start('pie');
+    expect($('.run').className).toContain('run--pie');
+    expect($('.pie-side .run__digits').textContent).toBe('5:00');
+    expect($('.run__digits').style.fontSize).toBe('240px');
+    vi.advanceTimersByTime(150_000);
+    expect($('.pie__fill').getAttribute('d')).toContain('400.00 730.00'); // half: down to 6 o'clock
+
+    start('frame');
+    expect($('.run__live--frame .frame')).not.toBeNull();
+    expect($('.run__digits').style.fontSize).toBe('440px');
+
+    start('blocks', 4 * MIN);
+    expect(document.querySelectorAll('.block').length).toBe(4);
+    vi.advanceTimersByTime(MIN);
+    expect(document.querySelectorAll('.block__fill.is-out').length).toBe(1);
+    vi.advanceTimersByTime(3 * MIN - 5000);
+    expect($('.run').classList.contains('is-final')).toBe(true);
+    expect(document.querySelectorAll('.block__fill.is-out').length).toBe(3);
+  });
+});
+
+describe('celebration', () => {
+  it('confetti bursts, floats with Full motion, and stays still with Off', () => {
+    const c = createConfetti();
+    expect(c.el.children.length).toBe(14);
+    expect(c.play('off')).toBe(0);
+    expect(c.play('subtle')).toBe(14);
+    expect(c.play('full')).toBe(28);
+    c.stop();
+    expect(c.el.firstChild.style.transform).toBe('rotate(-24deg)');
+  });
+
+  it('plays when time is up, with the motion setting', () => {
+    const app = makeApp({ settings: { 'motion.level': 'full' } });
+    app.router.push('home');
+    app.router.push('run', { durationMs: 1000 });
+    const bit = $('.confetti__bit');
+    const spy = vi.spyOn(bit, 'animate');
+    vi.advanceTimersByTime(1000);
+    expect(spy).toHaveBeenCalledTimes(2);
+    app.router.dispatch('ok'); // silence
+    app.router.dispatch('ok'); // Again
+    expect($('.run').classList.contains('is-done')).toBe(false);
+  });
+});
+
+describe('stopwatch', () => {
+  function open(opts) {
+    const app = makeApp(opts);
+    app.router.push('home');
+    app.router.dispatch('red');
+    return app;
+  }
+  const lapRows = () => Array.from(document.querySelectorAll('.lap')).map((l) => l.textContent);
+
+  it('helpers', () => {
+    expect(stopwatchDigitSize('12:34')).toBe(300);
+    expect(stopwatchDigitSize('1:23:45')).toBe(230);
+    expect(stopwatchDigitSize('12:34:56')).toBe(196);
+    expect(lapText(98_250, true)).toBe('1:38.2');
+    expect(lapText(98_250, false)).toBe('1:38');
+  });
+
+  it('starts, counts in tenths, pauses and resumes', () => {
+    const { router, ctx } = open();
+    expect(router.current).toBe('stopwatch');
+    expect(text('.sw__main')).toBe('0:00');
+    expect(text('.sw__tenths')).toBe('.0');
+    expect(text('.sw-pill')).toBe('Ready');
+    expect(text('.laps__empty')).toContain('▼');
+    router.dispatch('ok');
+    expect(text('.sw-pill')).toBe('Running');
+    expect(text('.sw__hints .hint')).toBe('OKPause');
+    expect(ctx.saver.keepAwake).toHaveBeenLastCalledWith(true);
+    expect(ctx.session.stopwatch.status).toBe('running');
+    vi.advanceTimersByTime(1300);
+    expect(text('.sw__main')).toBe('0:01');
+    expect(text('.sw__tenths')).toBe('.3');
+    router.dispatch('playpause');
+    expect(text('.sw-pill')).toBe('Paused');
+    expect($('.sw').classList.contains('is-paused')).toBe(true);
+    expect(ctx.saver.keepAwake).toHaveBeenLastCalledWith(false);
+    vi.advanceTimersByTime(5000);
+    expect(text('.sw__tenths')).toBe('.3');
+    router.dispatch('play');
+    vi.advanceTimersByTime(700);
+    expect(text('.sw__main')).toBe('0:02');
+    router.dispatch('pause');
+    router.dispatch('left'); // nothing to do, but handled
+    expect(text('.sw-pill')).toBe('Paused');
+  });
+
+  it('laps: newest first, last five, fastest and slowest marked', () => {
+    const { router, ctx } = open();
+    router.dispatch('down'); // not running: no lap
+    router.dispatch('ok');
+    const gaps = [3000, 2000, 5000, 4000, 4500, 3500];
+    gaps.forEach((g, i) => {
+      vi.advanceTimersByTime(g);
+      router.dispatch(i % 2 ? 'green' : 'down');
+    });
+    expect(text('.laps__head')).toBe('Laps6');
+    const rows = lapRows();
+    expect(rows.length).toBe(5);
+    expect(rows[0]).toBe('Lap 60:03.5');
+    expect(rows[4]).toBe('Lap 2Fastest0:02.0');
+    expect(rows[2]).toBe('Lap 4' + '0:04.0');
+    expect(rows[3]).toBe('Lap 3Slowest0:05.0');
+    expect($('.lap').classList.contains('is-new')).toBe(true);
+    expect(ctx.session.stopwatch.laps.length).toBe(6);
+  });
+
+  it('stops at 99 laps with a note', () => {
+    const laps = [];
+    for (let i = 1; i <= 99; i++) laps.push(i * 1000);
+    const { router, ctx } = open();
+    router.back();
+    router.push('stopwatch', { state: { status: 'paused', elapsedMs: 100_000, laps } });
+    router.dispatch('ok');
+    vi.advanceTimersByTime(1000);
+    router.dispatch('down');
+    expect(ctx.toast.show).toHaveBeenCalledWith('That’s 99 laps, the most it can keep');
+  });
+
+  it('Back asks before resetting, then leaves; Red resets in place', async () => {
+    const { router, ctx } = open();
+    router.dispatch('back'); // idle: just leaves
+    expect(router.current).toBe('home');
+    router.dispatch('red');
+    router.dispatch('ok');
+    vi.advanceTimersByTime(2000);
+    router.dispatch('back');
+    expect(text('.dialog__title')).toBe('Reset the stopwatch?');
+    expect(text('.dialog__body')).toBe('It’s at 0:02.0.');
+    router.dispatch('back'); // cancel: keep it
+    await Promise.resolve();
+    expect(router.current).toBe('stopwatch');
+    expect(ctx.session.stopwatch.status).toBe('running');
+    router.dispatch('red');
+    $('.dialog__btn--danger').click();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(router.current).toBe('stopwatch');
+    expect(text('.sw__main')).toBe('0:00');
+    expect(ctx.session.stopwatch).toBeNull();
+    router.dispatch('stop'); // idle: nothing to reset
+    expect(document.querySelector('.dialog')).toBeNull();
+    router.dispatch('ok');
+    vi.advanceTimersByTime(1000);
+    router.dispatch('back');
+    $('.dialog__btn--danger').click();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(router.current).toBe('home');
+  });
+
+  it('without tenths it ticks once a second; resumes a saved run', () => {
+    const { router } = open({ settings: { 'stopwatch.tenths': false } });
+    expect($('.sw__tenths')).toBeNull();
+    router.back();
+    router.push('stopwatch', { state: { status: 'running', elapsedMs: 3_600_000, startAt: Date.now(), startEpoch: Date.now(), laps: [] } });
+    expect(text('.sw__main')).toBe('1:00:00');
+    expect($('.sw__main').style.fontSize).toBe('230px');
+    vi.advanceTimersByTime(1000);
+    expect(text('.sw__main')).toBe('1:00:01');
+  });
+
+  it('resyncs after the app was hidden', () => {
+    const { router } = open();
+    router.dispatch('ok');
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(4000);
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(text('.sw__main')).toBe('0:04');
+    delete document.hidden;
   });
 });

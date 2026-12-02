@@ -150,6 +150,7 @@ function makeApp(extraScreens = {}) {
       soon: soonScreen,
       timer: () => ({ el: h('div') }),
       run: (c, p) => ({ el: h('div', { 'data-ms': p.durationMs }) }),
+      stopwatch: () => ({ el: h('div') }),
       presets: presetsScreen,
       about: aboutScreen,
     }, extraScreens),
@@ -227,7 +228,7 @@ describe('router', () => {
     expect(router.current).toBe('timer');
     router.back();
     router.dispatch('red');
-    expect(router.current).toBe('soon');
+    expect(router.current).toBe('stopwatch');
     router.back();
     router.dispatch('yellow');
     expect(ctx.toast.show).toHaveBeenCalledWith('No recent timer yet');

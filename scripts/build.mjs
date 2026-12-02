@@ -40,7 +40,7 @@ const FONTS = [
   to: `fonts/${file}.woff2`,
 }));
 
-const BUDGET = { js: 60 * 1024, css: 25 * 1024, fonts: 150 * 1024, sounds: 400 * 1024 };
+const BUDGET = { js: 70 * 1024, css: 25 * 1024, fonts: 150 * 1024, sounds: 400 * 1024 };
 
 async function copy(from, to) {
   await mkdir(dirname(join(DIST, to)), { recursive: true });

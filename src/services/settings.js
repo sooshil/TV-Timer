@@ -47,6 +47,8 @@ export const SCHEMA = {
   'timer.presets': { type: 'presets', default: DEFAULT_PRESETS },
   'timer.rememberLast': bool(true),
 
+  'stopwatch.tenths': bool(true),
+
   'screen.keepAwake': bool(true),
   'screen.burnIn': bool(true),
 

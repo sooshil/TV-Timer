@@ -18,16 +18,15 @@ import { addRecent } from '../../core/recents.js';
 import { createTicker } from '../../core/ticker.js';
 import { watchVisibility } from '../../platform/lifecycle.js';
 import { confirm } from '../components/dialog.js';
-import { createBar, createRing } from '../components/progress.js';
+import { createConfetti } from '../components/confetti.js';
+import { createBar, createBlocks, createFrame, createPie, createRing } from '../components/progress.js';
 import { h, setText, toggleClass } from '../dom.js';
 import { icon } from '../icons.js';
 import { createHints, createWallClock } from './header.js';
+import { createScreenCare } from './screen-care.js';
 
 const MIN = 60_000;
-const HINTS_FADE_MS = 5000;
 const FINAL_MS = 10_000;
-const DRIFT_MS = 60_000;
-const DIM_AFTER_MS = 30 * MIN;
 /** A timer found already finished (relaunch, resume) rings only if it ended this recently. */
 export const RING_IF_ENDED_WITHIN_MS = MIN;
 
@@ -36,7 +35,12 @@ export function ringDigitSize(text) {
   return text.length <= 2 ? 320 : text.length <= 5 ? 232 : 168;
 }
 
-/** Bar digits are bigger, and biggest in the final seconds. */
+/** Pie digits sit beside the disc, so they're a little smaller. */
+export function pieDigitSize(text) {
+  return text.length <= 2 ? 320 : text.length <= 5 ? 240 : 150;
+}
+
+/** Bar, Frame, Blocks and digits-only: bigger, and biggest in the final seconds. */
 export function barDigitSize(text, final) {
   if (final) return 600;
   return text.length <= 2 ? 520 : text.length <= 5 ? 440 : 300;
@@ -49,7 +53,7 @@ export function warningPoints(setting) {
 
 export function timerRunScreen(ctx, params) {
   const { t, settings, router, clock, audio } = ctx;
-  const style = settings.get('progress.style') === 'bar' ? 'bar' : settings.get('progress.style') === 'none' ? 'none' : 'ring';
+  const style = settings.get('progress.style');
   const fmt = settings.get('display.timeFormat');
   // Digits and progress share one colour phase. The final 10 seconds always
   // count as "almost done", so the coral digits and coral ring arrive together.
@@ -69,18 +73,26 @@ export function timerRunScreen(ctx, params) {
   const ofTotal = h('span', { class: 'run__of digits' });
   const pausedPill = h('span', { class: 'pill pill--paused', html: `${icon('pause', 36)}<span>${t('timer.pausedCaps')}</span>` });
   const finalTag = h('span', { class: 'run__final' }, t('timer.final'));
-  const visual = style === 'ring' ? createRing() : style === 'bar' ? createBar() : null;
+  const makers = { ring: createRing, pie: createPie, bar: createBar, frame: createFrame, blocks: createBlocks };
+  const visual = makers[style] ? makers[style]() : null;
+  const digitSize = (text, final) => (style === 'ring' ? ringDigitSize(text) : style === 'pie' ? pieDigitSize(text) : barDigitSize(text, final));
 
   let live;
   if (style === 'ring') {
     live = h('div', { class: 'run__live run__live--ring' },
       h('div', { class: 'ring-wrap' }, visual.el,
         h('div', { class: 'ring-wrap__center' }, pausedPill, digits, ofTotal)));
+  } else if (style === 'pie') {
+    live = h('div', { class: 'run__live run__live--pie' },
+      visual.el,
+      h('div', { class: 'pie-side' }, pausedPill, digits, finalTag, ofTotal));
   } else {
+    // Bar and Blocks sit under the digits; the Frame goes round the screen.
     live = h('div', { class: `run__live run__live--${style}` },
+      style === 'frame' ? visual.el : null,
       h('div', { class: 'run__center' }, pausedPill, digits, finalTag, ofTotal),
-      visual ? visual.el : null,
-      visual ? h('div', { class: 'bar__scale digits' }, h('span', null, '0'), h('span', { class: 'bar__total' })) : null);
+      style === 'bar' || style === 'blocks' ? visual.el : null,
+      style === 'bar' ? h('div', { class: 'bar__scale digits' }, h('span', null, '0'), h('span', { class: 'bar__total' })) : null);
   }
 
   const clockEl = h('span', { class: 'run__clock digits' });
@@ -92,10 +104,9 @@ export function timerRunScreen(ctx, params) {
   const overText = h('p', { class: 'done__over digits' });
   const againBtn = h('button', { class: 'done__again focusable', on: { click: () => again() } });
   const doneBtn = h('button', { class: 'done__done focusable', on: { click: () => done() } }, t('timer.done'));
-  const confetti = h('div', { class: 'confetti', 'aria-hidden': 'true' },
-    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => h('span', { class: `confetti__bit confetti__bit--${i}` })));
+  const confetti = settings.get('motion.celebrate') ? createConfetti() : null;
   const doneView = h('div', { class: 'run__done' },
-    settings.get('motion.celebrate') ? confetti : null,
+    confetti ? confetti.el : null,
     alarmPill,
     h('div', { class: 'done__badge', html: icon('timer', 140, 2) }),
     h('h1', { class: 'done__title' }, t('timer.timesUp')),
@@ -165,7 +176,7 @@ export function timerRunScreen(ctx, params) {
     const final = state.status === 'running' && rem > 0 && rem <= FINAL_MS;
     const phase = settings.get('progress.colorPhases') ? cd.phase(state, clock, thresholds) : 'calm';
     setText(digits, text);
-    digits.style.fontSize = `${style === 'ring' ? ringDigitSize(text) : barDigitSize(text, final)}px`;
+    digits.style.fontSize = `${digitSize(text, final)}px`;
     setText(ofTotal, t('timer.of', { total: formatCountdown(state.totalMs, fmt) }));
     toggleClass(el, 'is-paused', state.status === 'paused');
     toggleClass(el, 'is-final', final);
@@ -174,11 +185,8 @@ export function timerRunScreen(ctx, params) {
       el.classList.add(`tone-${phase}`);
       shownPhase = phase;
     }
-    if (visual) visual.update(cd.progress(state, clock), phase);
-    if (style !== 'ring') {
-      const total = el.querySelector('.bar__total');
-      if (total) setText(total, formatCountdown(state.totalMs));
-    }
+    if (visual) visual.update(cd.progress(state, clock), phase, state.totalMs);
+    if (style === 'bar') setText(el.querySelector('.bar__total'), formatCountdown(state.totalMs));
     cues(rem);
   }
 
@@ -215,6 +223,7 @@ export function timerRunScreen(ctx, params) {
     else silenced = true;
     syncAwake();
     render(); // shows the Time's up view, so its buttons can take focus
+    if (confetti) confetti.play(settings.get('motion.level'));
     if (!router.layerOpen) againBtn.focus();
   }
 
@@ -252,6 +261,7 @@ export function timerRunScreen(ctx, params) {
 
   function again() {
     silence();
+    if (confetti) confetti.stop();
     change(cd.restart(state, clock));
     remember();
   }
@@ -268,28 +278,7 @@ export function timerRunScreen(ctx, params) {
 
   // ---------- Hints fade, burn-in drift and dim ----------
 
-  let hintsTimer = null;
-  let driftTimer = null;
-  let dimTimer = null;
-  let driftStep = 0;
-  const DRIFT = [[0, 0], [8, 4], [0, 8], [-8, 4], [-8, -4], [0, -8], [8, -4]];
-
-  function wake() {
-    hints.classList.remove('is-faded');
-    el.classList.remove('is-dim');
-    clearTimeout(hintsTimer);
-    hintsTimer = setTimeout(() => hints.classList.add('is-faded'), HINTS_FADE_MS);
-    if (settings.get('screen.burnIn')) {
-      clearTimeout(dimTimer);
-      dimTimer = setTimeout(() => el.classList.add('is-dim'), DIM_AFTER_MS);
-    }
-  }
-
-  function drift() {
-    driftStep = (driftStep + 1) % DRIFT.length;
-    stage.style.transform = `translate(${DRIFT[driftStep][0]}px, ${DRIFT[driftStep][1]}px)`;
-    driftTimer = setTimeout(drift, DRIFT_MS);
-  }
+  const care = createScreenCare({ el, stage, hints, settings });
 
   // ---------- Lifecycle ----------
 
@@ -325,24 +314,22 @@ export function timerRunScreen(ctx, params) {
     onShow() {
       ticker.start();
       wallClock.start();
-      wake();
+      care.start();
       syncAwake();
-      if (settings.get('screen.burnIn')) driftTimer = setTimeout(drift, DRIFT_MS);
     },
     onHide() {
       ticker.stop();
       wallClock.stop();
-      clearTimeout(hintsTimer);
-      clearTimeout(driftTimer);
-      clearTimeout(dimTimer);
+      care.stop();
     },
     destroy() {
       unwatch();
+      if (confetti) confetti.stop();
       audio.stopAlarm();
       ctx.saver.keepAwake(false);
     },
     onAction(action) {
-      wake();
+      care.wake();
       if (state.status === 'finished') {
         if (audio.alarmPlaying && !silenced) {
           silence();

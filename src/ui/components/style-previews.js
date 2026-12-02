@@ -24,7 +24,7 @@ const PICTURES = {
   pie: '<circle cx="60" cy="60" r="52" class="pv-track"/><path d="M60 60 L60 8 A52 52 0 0 1 109.45 76.07 Z" class="pv-fill"/>',
   bar: `${T(48, 28)}<rect x="10" y="68" width="100" height="16" rx="8" class="pv-track"/><rect x="10" y="68" width="70" height="16" rx="8" class="pv-fill"/>`,
   frame: `<path d="${FRAME_PATH}" fill="none" class="pv-track-s" stroke-width="8"/>`
-    + `<path d="${FRAME_PATH}" fill="none" class="pv-fill-s" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="30"/>${T(69, 26)}`,
+    + `<path d="${FRAME_PATH}" fill="none" class="pv-fill-s" stroke-width="8" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="96"/>${T(69, 26)}`,
   blocks: blocks(),
   none: T(72, 34),
 };
