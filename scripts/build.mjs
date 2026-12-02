@@ -3,6 +3,7 @@
 //   node scripts/build.mjs            production build (minified)
 //   node scripts/build.mjs --dev      unminified, inline source maps
 //   node scripts/build.mjs --spike    launch the platform capability spike instead of the app
+//   node scripts/build.mjs --debug    launch the Phase 2 debug screen (sounds, keys, screensaver)
 //   node scripts/build.mjs --serve    build, then serve dist/ on http://localhost:8080
 //
 // After building, every file that config.xml or an HTML page points at is checked
@@ -19,6 +20,10 @@ const DIST = join(ROOT, 'dist');
 const args = new Set(process.argv.slice(2));
 const DEV = args.has('--dev');
 const SPIKE = args.has('--spike');
+const DEBUG = args.has('--debug');
+const START_PAGE = SPIKE ? 'spike.html' : DEBUG ? 'debug.html' : 'index.html';
+// Dev-only pages: always built, launched only with their flag, and left out of the size budget.
+const DEV_PAGES = ['spike', 'debug'];
 const SERVE = args.has('--serve');
 const TARGET = 'chrome63'; // Tizen 5.0 (2019 TVs) — see docs/REWRITE_PLAN.md §3
 
@@ -64,7 +69,7 @@ async function build() {
   const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
 
   await esbuild.build({
-    entryPoints: { app: join(SRC, 'app.js'), spike: join(SRC, 'spike/spike.js') },
+    entryPoints: { app: join(SRC, 'app.js'), spike: join(SRC, 'spike/spike.js'), debug: join(SRC, 'debug/debug.js') },
     bundle: true,
     format: 'iife',
     target: TARGET,
@@ -77,7 +82,7 @@ async function build() {
   });
 
   await esbuild.build({
-    entryPoints: { app: join(SRC, 'styles/app.css'), spike: join(SRC, 'spike/spike.css') },
+    entryPoints: { app: join(SRC, 'styles/app.css'), spike: join(SRC, 'spike/spike.css'), debug: join(SRC, 'debug/debug.css') },
     bundle: true,
     target: TARGET,
     minify: !DEV,
@@ -87,14 +92,14 @@ async function build() {
   });
 
   await copy(join(SRC, 'index.html'), 'index.html');
-  await copy(join(SRC, 'spike/spike.html'), 'spike.html');
+  for (const page of DEV_PAGES) await copy(join(SRC, `${page}/${page}.html`), `${page}.html`);
   await copy(join(SRC, 'assets/icon.png'), 'icon.png');
   for (const f of FONTS) await copy(f.from, f.to);
 
   // config.xml: sync the version from package.json; point at the spike if asked.
   let config = await readFile(join(ROOT, 'config.xml'), 'utf8');
   config = config.replace(/(<widget[^>]*\sversion=")[^"]*(")/, `$1${pkg.version}$2`);
-  if (SPIKE) config = config.replace(/<content src="[^"]*"/, '<content src="spike.html"');
+  config = config.replace(/<content src="[^"]*"/, `<content src="${START_PAGE}"`);
   await writeFile(join(DIST, 'config.xml'), config);
 
   const files = (await listFiles(DIST)).map((p) => relative(DIST, p)).sort();
@@ -102,7 +107,7 @@ async function build() {
 
   await verify(config);
   await report();
-  console.log(`\nBuilt ${SPIKE ? 'SPIKE' : 'app'} (${DEV ? 'dev' : 'production'}) → dist/`);
+  console.log(`\nBuilt ${START_PAGE === 'index.html' ? 'app' : START_PAGE.replace('.html', '').toUpperCase()} (${DEV ? 'dev' : 'production'}) → dist/`);
 }
 
 function tizenProjectYaml(pkg, files) {
@@ -141,7 +146,7 @@ async function verify(config) {
   const missing = [];
   const refs = [];
   for (const m of config.matchAll(/<(?:content|icon)\s+src="([^"]+)"/g)) refs.push(['config.xml', m[1]]);
-  for (const page of ['index.html', 'spike.html']) {
+  for (const page of ['index.html'].concat(DEV_PAGES.map((p) => `${p}.html`))) {
     const html = await readFile(join(DIST, page), 'utf8');
     for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
       if (/^(https?:|data:|#|\$WEBAPIS)/.test(m[1])) continue;
@@ -164,7 +169,7 @@ async function report() {
   for (const p of await listFiles(DIST)) {
     const rel = relative(DIST, p);
     const size = (await stat(p)).size;
-    if (rel === 'spike.js' || rel === 'spike.css') continue; // dev-only page
+    if (DEV_PAGES.some((p) => rel === `${p}.js` || rel === `${p}.css`)) continue; // dev-only pages
     const ext = extname(rel);
     if (ext === '.js') totals.js += size;
     else if (ext === '.css') totals.css += size;
@@ -202,7 +207,7 @@ function serve(port = 8080) {
     } catch {
       res.writeHead(404).end('Not found');
     }
-  }).listen(port, () => console.log(`Serving dist/ on http://localhost:${port}  (spike: /spike.html)`));
+  }).listen(port, () => console.log(`Serving dist/ on http://localhost:${port}  (spike: /spike.html, debug: /debug.html)`));
 }
 
 await build();

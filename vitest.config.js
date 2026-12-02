@@ -5,6 +5,6 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.js'],
     environment: 'node',
-    coverage: { include: ['src/core/**', 'src/services/**'], reporter: ['text'] },
+    coverage: { include: ['src/core/**', 'src/services/**', 'src/platform/**'], reporter: ['text'] },
   },
 });

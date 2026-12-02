@@ -62,7 +62,7 @@ Pass criteria: every "needed" row must pass on the TV. The "we avoid" rows are f
 - **Screensaver control works with only `tv.inputdevice`.** No extra privilege is needed for `webapis.appcommon.setScreenSaver`.
 - **`productinfo.getRealModel()` needs a privilege we don't request.** The app doesn't need the TV model, so we leave it out (the plan says no unused privileges).
 - **The ticker is accurate to ~2 ms worst case.** A plain `setTimeout` aimed at the next whole second, recomputed from `performance.now()` each tick, is enough. Phase 1 needs no extra correction step.
-- **Home, then opening the timer again, restarted the app from scratch.** No `visibilitychange` was seen. So on this TV (and with the custom home launcher) *relaunch*, not suspend/resume, is the normal path back. Restoring a running timer from storage on launch (REWRITE_PLAN §9 "Relaunch") is therefore core Phase 1 work, not an edge case. Open product question for Phase 1: resume a running timer automatically on launch, or ask first as the plan says now.
+- **Home, then opening the timer again, restarted the app from scratch.** No `visibilitychange` was seen. So on this TV (and with the custom home launcher) *relaunch*, not suspend/resume, is the normal path back. Restoring a running timer from storage on launch (REWRITE_PLAN §9 "Relaunch") is therefore core Phase 1 work, not an edge case. Decided: resume a running timer automatically on launch (REWRITE_PLAN §9).
 - **Key codes** weren't recorded; Samsung's are standard (digits 48–57, colours 403–406, Play/Pause 10252, CH± 427/428). `platform/keys.js` maps by key name with those codes as fallback and will be checked on the TV in Phase 2 (its debug screen shows decoded keys).
 
 **Notes from the first TV run (2026-12-01, Tizen 6.0)**

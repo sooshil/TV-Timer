@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
     "build:spike": "node scripts/build.mjs --spike",
+    "build:debug": "node scripts/build.mjs --debug",
     "serve": "node scripts/build.mjs --dev --serve",
     "test": "vitest run",
     "test:watch": "vitest",

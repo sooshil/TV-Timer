@@ -279,7 +279,7 @@ Keys are registered via `tizen.tvinputdevice.registerKey` (needs the `tv.inputde
   - Pausing stores the remaining milliseconds.
 - **Ticker:** sleep until the next second boundary, render in `requestAnimationFrame`, repeat. There is no `setInterval`. No timer, no tick.
 - **Suspend/resume** (`visibilitychange`): the ticker is paused while hidden. On resume, the remaining time is recomputed. If the deadline passed while hidden, the app shows **"Time's up — ended 3 min ago"** with overtime.
-- **Relaunch:** an active timer is saved to storage at every state change (not every tick). On launch, the app offers to resume it.
+- **Relaunch:** an active timer or stopwatch is saved to storage at every state change (not every tick). On launch, the app **resumes it automatically**, straight onto its running (or time's-up) screen. Decided 2026-12-01: the Phase 0 TV restarts the app on Home → reopen, so relaunch is the normal way back and an extra prompt would just be in the way. Back from that screen goes to Home as usual.
 - **Screen saver:** turned off when a timer or stopwatch is running and restored on pause, finish, or exit.
 - **Background limitation (documented to users):** TV apps can't ring while another app is in the foreground. The "ended X ago" view covers this honestly.
 
@@ -289,7 +289,7 @@ Keys are registered via `tizen.tvinputdevice.registerKey` (needs the `tv.inputde
 
 Each phase ends with something that runs on the emulator and passing tests.
 
-**Status (2026-12-01):** Phases 0 and 1 are complete on the `v2` branch. Phase 0: mockups approved, tooling in place, and the spike passed on a real Tizen 6.0 TV ([PHASE0_PLATFORM_CHECK.md](PHASE0_PLATFORM_CHECK.md)). Phase 1: `core/` (clock, format, countdown, stopwatch, ticker, recents) and `services/` (storage, settings, session) with 92 tests at ~99 % coverage (`npm run coverage`). Open product question for Phase 4: on relaunch, resume a running timer automatically or ask first. Next is Phase 2 (platform & services).
+**Status (2026-12-01):** Phases 0–2 are done on the `v2` branch. Phase 0: mockups, tooling, and the spike passed on a real Tizen 6.0 TV ([PHASE0_PLATFORM_CHECK.md](PHASE0_PLATFORM_CHECK.md)). Phase 1: `core/` and `services/` storage, settings and session. Phase 2: `platform/` (keys, lifecycle, screensaver, exit), the audio service with 7 generated alarm sounds and 3 cues, the i18n scaffold, and a debug screen (`npm run build:debug`). 128 tests, ~99 % coverage (`npm run coverage`). Phase 2's debug screen still needs a run on the TV. The 2–4 sampled sounds wait on choosing CC0 recordings; synthesised stand-ins use their ids for now. Next is Phase 3 (UI shell).
 
 The mockups added two things that aren't reflected in the table below:
 - The **Frame** progress style, alongside Pie and Blocks.
