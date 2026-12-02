@@ -14,11 +14,16 @@
 // with "When I press OK" each step ends on a "Time for …!" screen that
 // waits for OK. The alarm and celebration come at the end of the routine.
 //
+// Until (count down to a clock time) is an ordinary countdown whose deadline
+// is that time: it shows "until 4:30 PM", ends with "It's 4:30 PM!", and has
+// no Again button.
+//
 // params: { durationMs } to start a new timer, { state } to resume one
-// restored at launch, { routine } to start a routine, { run } to resume one.
+// restored at launch, { routine } to start a routine, { run } to resume one;
+// add { until: true } to durationMs / state for an Until countdown.
 
 import * as cd from '../../core/countdown.js';
-import { formatCountdown, formatLength, formatOvertime, remainingSeconds } from '../../core/format.js';
+import { formatClock, formatCountdown, formatLength, formatOvertime, remainingSeconds } from '../../core/format.js';
 import { addRecent } from '../../core/recents.js';
 import * as rt from '../../core/routine.js';
 import { createTicker } from '../../core/ticker.js';
@@ -74,6 +79,11 @@ export function timerRunScreen(ctx, params) {
   let run = params.routine ? rt.start(params.routine, clock) : params.run || null;
   let state = run ? run.cd : params.state || cd.start(cd.create(params.durationMs), clock);
   const waiting = () => !!(run && run.waiting);
+  const until = !run && !!params.until;
+  const clockMode = settings.get('display.clock') === '24h' ? '24h' : '12h';
+  /** Until: the clock time it ends, "4:30 PM". */
+  const targetText = () => formatClock(new Date(
+    state.status === 'running' || state.status === 'finished' ? state.endAtEpoch : clock.epoch() + state.remainingMs), clockMode);
   /** Time's up (for a routine: its last step ended). */
   const ended = () => state.status === 'finished' && !waiting();
   let silenced = false;
@@ -117,11 +127,13 @@ export function timerRunScreen(ctx, params) {
   const againBtn = h('button', { class: 'done__again focusable', on: { click: () => again() } });
   const doneBtn = h('button', { class: 'done__done focusable', on: { click: () => done() } }, t('timer.done'));
   const confetti = settings.get('motion.celebrate') ? createConfetti() : null;
+  const doneTitle = h('h1', { class: 'done__title' }, t(run ? 'run.allDone' : 'timer.timesUp'));
+  if (until) againBtn.style.display = 'none'; // that time has passed
   const doneView = h('div', { class: 'run__done' },
     confetti ? confetti.el : null,
     alarmPill,
-    h('div', { class: 'done__badge', html: icon(run ? 'check' : 'timer', 140, run ? 2.6 : 2) }),
-    h('h1', { class: 'done__title' }, t(run ? 'run.allDone' : 'timer.timesUp')),
+    h('div', { class: 'done__badge', html: icon(run ? 'check' : until ? 'until' : 'timer', 140, run ? 2.6 : 2) }),
+    doneTitle,
     overText,
     h('div', { class: 'done__actions' }, againBtn, doneBtn));
 
@@ -162,7 +174,10 @@ export function timerRunScreen(ctx, params) {
       run = Object.assign({}, run, { cd: state });
       ctx.session.routine = state.status === 'idle' ? null : run;
       ctx.session.countdown = null;
-    } else ctx.session.countdown = state.status === 'idle' ? null : state;
+    } else {
+      ctx.session.countdown = state.status === 'idle' ? null : state;
+      ctx.session.until = until && state.status !== 'idle';
+    }
     ctx.persist();
   }
 
@@ -210,7 +225,7 @@ export function timerRunScreen(ctx, params) {
     const phase = settings.get('progress.colorPhases') ? cd.phase(state, clock, thresholds) : 'calm';
     setText(digits, text);
     digits.style.fontSize = `${digitSize(text, final)}px`;
-    setText(ofTotal, t('timer.of', { total: formatCountdown(state.totalMs, fmt) }));
+    setText(ofTotal, until ? t('until.until', { time: targetText() }) : t('timer.of', { total: formatCountdown(state.totalMs, fmt) }));
     toggleClass(el, 'is-paused', state.status === 'paused');
     toggleClass(el, 'is-final', final);
     if (phase !== shownPhase) {
@@ -231,6 +246,7 @@ export function timerRunScreen(ctx, params) {
     const over = cd.overtime(state, clock);
     setText(overText, settings.get('timer.overtime') ? t('timer.since', { over: formatOvertime(over) }) : '');
     setText(againBtn, run ? t('run.again') : t('timer.again', { time: formatCountdown(state.durationMs) }));
+    if (until) setText(doneTitle, t('until.reached', { time: targetText() }));
   }
 
   function renderNowNext() {
@@ -332,7 +348,7 @@ export function timerRunScreen(ctx, params) {
     syncAwake();
     render(); // shows the Time's up view, so its buttons can take focus
     if (confetti) confetti.play(settings.get('motion.level'));
-    if (!router.layerOpen) againBtn.focus();
+    if (!router.layerOpen) (until ? doneBtn : againBtn).focus();
   }
 
   const ticker = createTicker({ nextDelay: () => (waiting() ? null : cd.nextChangeIn(state, clock)), onTick, env: ctx.tickerEnv, slack: ctx.tickerSlack });
@@ -352,10 +368,12 @@ export function timerRunScreen(ctx, params) {
     const choice = await confirm(router, {
       icon: 'stop',
       tone: 'danger',
-      title: t(run ? 'run.stopTitle' : 'timer.stopTitle'),
+      title: t(run ? 'run.stopTitle' : until ? 'until.stopTitle' : 'timer.stopTitle'),
       body: run
         ? t('run.stopBody', { left: formatCountdown(cd.remaining(state, clock), fmt), name: routineName(run.routine, t) })
-        : t('timer.stopBody', { left: formatCountdown(cd.remaining(state, clock), fmt) }),
+        : until
+          ? t('until.stopBody', { left: formatCountdown(cd.remaining(state, clock), fmt), time: targetText() })
+          : t('timer.stopBody', { left: formatCountdown(cd.remaining(state, clock), fmt) }),
       actions: [
         { label: t('timer.keepGoing'), value: 'keep', kind: 'primary' },
         { label: t(run ? 'run.stop' : 'timer.stop'), value: 'stop', kind: 'danger' },
@@ -413,7 +431,7 @@ export function timerRunScreen(ctx, params) {
     },
   });
 
-  if (params.durationMs) remember();
+  if (params.durationMs && !until) remember();
   persist();
   renderNowNext();
   if (ended()) {
@@ -426,7 +444,7 @@ export function timerRunScreen(ctx, params) {
   return {
     el,
     focusFirst() {
-      if (ended()) againBtn.focus();
+      if (ended()) (until ? doneBtn : againBtn).focus();
       else if (waiting()) waitBtn.focus();
       else el.focus();
     },
@@ -465,7 +483,7 @@ export function timerRunScreen(ctx, params) {
           return true;
         }
         if (action === 'left' || action === 'right') {
-          (action === 'left' ? againBtn : doneBtn).focus();
+          (action === 'left' && !until ? againBtn : doneBtn).focus();
           return true;
         }
         return false; // OK presses the focused button

@@ -23,6 +23,7 @@ import { stepPictureScreen, stepTimeScreen } from './ui/screens/step-edit.js';
 import { stopwatchScreen } from './ui/screens/stopwatch.js';
 import { timerRunScreen } from './ui/screens/timer-run.js';
 import { timerSetupScreen } from './ui/screens/timer-setup.js';
+import { untilSetupScreen } from './ui/screens/until-setup.js';
 import { applyLook, fitStage } from './ui/stage.js';
 
 function start() {
@@ -68,7 +69,7 @@ function start() {
   const router = createRouter({
     screensEl: document.getElementById('screens'),
     layersEl: document.getElementById('layers'),
-    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen, stopwatch: stopwatchScreen, routines: routinesScreen, builder: routineBuilderScreen, stepPicture: stepPictureScreen, stepTime: stepTimeScreen, presets: presetsScreen, about: aboutScreen },
+    screens: { home: homeScreen, settings: settingsScreen, soon: soonScreen, timer: timerSetupScreen, run: timerRunScreen, stopwatch: stopwatchScreen, until: untilSetupScreen, routines: routinesScreen, builder: routineBuilderScreen, stepPicture: stepPictureScreen, stepTime: stepTimeScreen, presets: presetsScreen, about: aboutScreen },
     ctx,
     focus: createFocus(),
     onExit() {
@@ -87,7 +88,7 @@ function start() {
   // With both, the timer goes on top; Back from it shows the stopwatch.
   if (session.stopwatch) router.push('stopwatch', { state: session.stopwatch });
   if (session.routine) router.push('run', { run: session.routine });
-  else if (session.countdown) router.push('run', { state: session.countdown });
+  else if (session.countdown) router.push('run', { state: session.countdown, until: session.until });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

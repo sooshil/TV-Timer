@@ -44,6 +44,7 @@ export default {
   'setup.start': 'Start {time}',
   'setup.startEmpty': 'Pick a time',
   'setup.pickFirst': 'Pick a time first',
+  'wheel.hour': 'hour',
   'wheel.hours': 'hours',
   'wheel.min': 'min',
   'wheel.sec': 'sec',
@@ -315,6 +316,18 @@ export default {
   'run.stopBody': '{left} left of {name}.',
   'run.stop': 'Stop routine',
   'hint.skip': 'Next step',
+
+  // Until
+  'until.title': 'Count down to a time',
+  'until.quick': 'Coming up',
+  'until.pick': 'Pick a time',
+  'until.in': 'in {time}',
+  'until.tomorrow': 'tomorrow, {left}',
+  'until.start': 'Start · until {time}',
+  'until.until': 'until {time}',
+  'until.reached': 'It’s {time}!',
+  'until.stopTitle': 'Stop counting down?',
+  'until.stopBody': '{left} left until {time}.',
 
   // Step pictures
   'pic.play': 'Play',

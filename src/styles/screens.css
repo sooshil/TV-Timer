@@ -1753,3 +1753,57 @@
 .wait__btn svg {
   margin-right: 18px;
 }
+
+/* ---------- Until ---------- */
+
+.upicks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-gap: 20px;
+}
+
+.upick {
+  height: 124px;
+  padding: 0 40px;
+  border-radius: 30px;
+  background: var(--surface);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  line-height: 124px;
+}
+
+.upick:focus {
+  background: var(--surface-2);
+}
+
+.upick__time {
+  font-size: 56px;
+  font-weight: 900;
+}
+
+.upick__note {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.wheel__col--ap {
+  margin-left: 24px;
+}
+
+.wheel__col--ap .wheel__value {
+  font-size: 96px;
+}
+
+.wheel__col--ap .wheel__near {
+  font-size: 40px;
+}
+
+.until__note {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text-2);
+}

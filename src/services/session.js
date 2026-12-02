@@ -2,7 +2,8 @@
 // restarted the app from scratch, so a running timer or stopwatch is saved at
 // every state change (not every tick) and restored at launch.
 //
-// Stored under "tvtimer.session": { countdown, stopwatch, routine, recents }.
+// Stored under "tvtimer.session": { countdown, until, stopwatch, routine, recents }.
+// `until` marks the countdown as an Until one (counting down to a clock time).
 // A running routine keeps its current step's countdown inside `routine`.
 
 import * as countdown from '../core/countdown.js';
@@ -25,6 +26,7 @@ export function loadSession(storage, clock) {
   const r = routine.restore(data.routine, clock);
   return {
     countdown: c && c.status !== 'idle' ? c : null,
+    until: !!(data.until && c && c.status !== 'idle'),
     stopwatch: s && s.status !== 'idle' ? s : null,
     routine: r,
     recents: cleanRecents(data.recents),
@@ -38,6 +40,7 @@ export function saveSession(storage, clock, session) {
   const r = session.routine;
   return storage.write(SESSION_KEY, SESSION_VERSION, {
     countdown: c && c.status !== 'idle' ? countdown.serialize(c, clock) : null,
+    until: !!(session.until && c && c.status !== 'idle'),
     stopwatch: s && s.status !== 'idle' ? stopwatch.serialize(s, clock) : null,
     routine: r ? routine.serialize(r, clock) : null,
     recents: session.recents || [],

@@ -28,11 +28,11 @@ describe('session (relaunch)', () => {
   it('has nothing to resume for idle parts or an empty store', () => {
     const storage = createStorage(undefined);
     const clock = createFakeClock();
-    expect(loadSession(storage, clock)).toEqual({ countdown: null, stopwatch: null, routine: null, recents: [] });
+    expect(loadSession(storage, clock)).toEqual({ countdown: null, until: false, stopwatch: null, routine: null, recents: [] });
     saveSession(storage, clock, { countdown: cd.create(MIN), stopwatch: sw.create() });
-    expect(storage.read(SESSION_KEY, SESSION_VERSION)).toEqual({ countdown: null, stopwatch: null, routine: null, recents: [] });
+    expect(storage.read(SESSION_KEY, SESSION_VERSION)).toEqual({ countdown: null, until: false, stopwatch: null, routine: null, recents: [] });
     storage.write(SESSION_KEY, SESSION_VERSION, { countdown: cd.create(MIN), stopwatch: sw.create(), recents: 'x' });
-    expect(loadSession(storage, clock)).toEqual({ countdown: null, stopwatch: null, routine: null, recents: [] });
+    expect(loadSession(storage, clock)).toEqual({ countdown: null, until: false, stopwatch: null, routine: null, recents: [] });
   });
 });
 
