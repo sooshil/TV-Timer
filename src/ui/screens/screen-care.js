@@ -1,10 +1,12 @@
 // Care for screens that stay up for a long time (running timer, stopwatch):
 //   - the key hints fade 5 s after the last key press,
-//   - burn-in protection (Settings → Screen): the picture drifts a few
-//     pixels every minute and dims after 30 minutes without a key press.
+//   - burn-in protection (Settings → Screen): the picture shifts a few
+//     pixels every 30 minutes (gliding, with animations on) and dims after
+//     30 minutes without a key press. Every minute was noticeable and
+//     unnecessary; burn-in takes hours of a static picture.
 
 const HINTS_FADE_MS = 5000;
-const DRIFT_MS = 60_000;
+export const DRIFT_MS = 30 * 60_000;
 const DIM_AFTER_MS = 30 * 60_000;
 const DRIFT = [[0, 0], [8, 4], [0, 8], [-8, 4], [-8, -4], [0, -8], [8, -4]];
 

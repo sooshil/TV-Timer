@@ -2,7 +2,8 @@
 // labelled. Pure data + functions, kept apart from the DOM so it's tested.
 //
 // Row kinds:
-//   choice  ◀ value ▶ — Left/Right step through `values` (no wrap-around)
+//   choice  ◀ value ▶ — Left/Right step through `values`; named options
+//           wrap around, numbers (volume, %, seconds) stop at the ends
 //   toggle  a switch — OK flips, Left = off, Right = on
 //   cards   like choice, shown as picture cards (Progress style)
 //   action  OK runs it (Reset all settings)
@@ -74,15 +75,21 @@ export function valueLabel(key, value, t) {
   return t(`set.${key}.${value}`);
 }
 
+/** Named options wrap around; numbers stop at the ends (no 1 ⇄ 10 volume jumps). */
+export function wraps(row) {
+  return row.kind === 'cards' || (row.kind === 'choice' && typeof row.values[0] !== 'number');
+}
+
 /**
  * The value one step left (-1) or right (+1) of the current one, or
- * undefined at the end of the list. A current value that isn't in the list
+ * undefined at the end of the list (unless `wrap`, which goes round). A current value that isn't in the list
  * (e.g. a stored almostAt of 12) steps to the nearest listed value.
  */
-export function stepValue(values, current, dir) {
+export function stepValue(values, current, dir, wrap = false) {
   const i = values.indexOf(current);
   if (i !== -1) {
     const j = i + dir;
+    if (wrap) return values[(j + values.length) % values.length];
     return j >= 0 && j < values.length ? values[j] : undefined;
   }
   if (typeof current === 'number') {

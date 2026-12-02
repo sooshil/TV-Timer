@@ -663,13 +663,14 @@
 .pie__ticks { stroke: var(--surface-3); }
 .pie__track { fill: var(--surface); }
 .pie__hub { fill: var(--bg); }
-.pie .pie__fill { stroke: none; fill: var(--phase-calm); }
-.pie .pie__fill.phase-close { fill: var(--phase-close); }
-.pie .pie__fill.phase-almost,
-.pie .pie__fill.phase-done { fill: var(--phase-done); }
+.pie__fill { stroke: var(--phase-calm); }
 
 .run.is-paused .pie__fill {
-  fill-opacity: 0.3;
+  stroke-opacity: 0.3;
+}
+
+.run.is-smooth .pie__fill {
+  transition: stroke-dashoffset 1s linear;
 }
 
 .pie-side {
@@ -1007,6 +1008,13 @@
   color: var(--muted);
 }
 
+.laps__more {
+  margin: 14px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 .lap {
   display: flex;
   align-items: center;
@@ -1070,8 +1078,10 @@
   flex-grow: 1;
   min-height: 0;
   overflow: hidden;
-  margin: 0 -16px; /* room for the focus ring */
-  padding: 0 16px;
+  /* Room for the focus ring (6px + 6px offset) and the 4% focus zoom,
+     which would otherwise be clipped at the left and right edges. */
+  margin: 0 -40px;
+  padding: 0 40px 16px;
 }
 
 .routines__head {
@@ -1095,6 +1105,8 @@
 
 .rcard {
   height: 270px;
+  min-width: 0;
+  overflow: hidden; /* a long name never spills into the next card */
   padding: 32px 40px;
   border-radius: 36px;
   background: var(--surface);
@@ -1114,12 +1126,13 @@
 }
 
 .rcard__name {
+  display: block;
+  width: 100%;
   font-size: 42px;
   font-weight: 900;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
 }
 
 .rcard__pics {
@@ -1154,13 +1167,14 @@
 }
 
 .rcard__summary {
+  display: block;
+  width: 100%;
   font-size: 28px;
   font-weight: 700;
   color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
 }
 
 .rcard__meta {
@@ -1174,6 +1188,10 @@
   border: 4px dashed var(--border);
   align-items: center;
   justify-content: center;
+}
+
+.rcard--new .rcard__name {
+  width: auto;
 }
 
 .rcard__plus,
@@ -1241,8 +1259,8 @@
 }
 
 .bstrip {
-  margin: 40px -16px 0;
-  padding: 16px;
+  margin: 24px -40px 0;
+  padding: 32px 40px;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -1806,4 +1824,22 @@
   font-size: 36px;
   font-weight: 800;
   color: var(--text-2);
+}
+
+/* ---------- Settings: live previews ---------- */
+
+.swatch {
+  width: 44px;
+  height: 44px;
+  margin-right: 20px;
+  border-radius: 22px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--surface-3);
+}
+
+.font-sample {
+  margin-right: 24px;
+  font-size: 44px;
+  font-weight: 900;
+  color: var(--accent);
 }

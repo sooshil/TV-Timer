@@ -14,7 +14,7 @@ import { h, setText, toggleClass } from '../dom.js';
 import { icon } from '../icons.js';
 import { createHeader, createHints } from './header.js';
 import { stylePreview } from '../components/style-previews.js';
-import { presetsSummary, rowLabel, SECTIONS, stepValue, valueLabel } from './settings-model.js';
+import { presetsSummary, rowLabel, SECTIONS, stepValue, valueLabel, wraps } from './settings-model.js';
 
 export function settingsScreen(ctx) {
   const { t, settings, router } = ctx;
@@ -38,12 +38,16 @@ export function settingsScreen(ctx) {
       const left = h('span', { class: 'row__arrow' }, '◀');
       const right = h('span', { class: 'row__arrow' }, '▶');
       const val = h('span', { class: 'row__val' });
-      value = h('span', { class: 'row__value' }, left, val, right);
+      // Live previews: the accent's colour, the digits in the chosen font.
+      const preview = row.key === 'display.accent' ? h('span', { class: 'swatch' })
+        : row.key === 'display.font' ? h('span', { class: 'font-sample digits' }, '12:30') : null;
+      value = h('span', { class: 'row__value' }, preview, left, val, right);
+      const wrap = wraps(row);
       update = () => {
         const v = settings.get(row.key);
         setText(val, valueLabel(row.key, v, t));
-        toggleClass(left, 'is-off', stepValue(row.values, v, -1) === undefined);
-        toggleClass(right, 'is-off', stepValue(row.values, v, 1) === undefined);
+        toggleClass(left, 'is-off', stepValue(row.values, v, -1, wrap) === undefined);
+        toggleClass(right, 'is-off', stepValue(row.values, v, 1, wrap) === undefined);
       };
     } else if (row.kind === 'toggle') {
       value = h('span', { class: 'switch', role: 'switch' }, h('span', { class: 'switch__knob' }));
@@ -117,7 +121,7 @@ export function settingsScreen(ctx) {
       const want = dir === 0 ? !settings.get(row.key) : dir > 0;
       settings.set(row.key, want);
     } else if (row.kind === 'choice' || row.kind === 'cards') {
-      const next = stepValue(row.values, settings.get(row.key), dir);
+      const next = stepValue(row.values, settings.get(row.key), dir, wraps(row));
       if (next === undefined) return;
       if (!settings.set(row.key, next) && row.key === 'progress.almostAt') ctx.toast.show(t('settings.almostTooHigh'));
     }

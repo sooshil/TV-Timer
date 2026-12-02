@@ -5,7 +5,7 @@ import { createI18n } from '../src/services/i18n.js';
 import { createSettings } from '../src/services/settings.js';
 import { createStorage } from '../src/services/storage.js';
 import { createConfetti } from '../src/ui/components/confetti.js';
-import { blockCount, blocksLit, createBar, createBlocks, createFrame, createPie, createRing, frameLength, piePath, RING_C } from '../src/ui/components/progress.js';
+import { blockCount, blocksLit, createBar, createBlocks, createFrame, createPie, createRing, frameLength, PIE_DASH, RING_C } from '../src/ui/components/progress.js';
 import { createWheel, splitMs, typeDigit } from '../src/ui/components/wheel.js';
 import { createFocus } from '../src/ui/focus.js';
 import { createRouter } from '../src/ui/router.js';
@@ -409,9 +409,10 @@ describe('running timer', () => {
 
   it('burn-in protection drifts the picture and dims after 30 min', () => {
     const { router } = startTimer(60 * MIN);
+    vi.advanceTimersByTime(29 * MIN);
+    expect($('.run__stage').style.transform).toBe(''); // not every minute any more
     vi.advanceTimersByTime(MIN);
     expect($('.run__stage').style.transform).toBe('translate(8px, 4px)');
-    vi.advanceTimersByTime(29 * MIN);
     expect($('.run').classList.contains('is-dim')).toBe(true);
     router.dispatch('up');
     expect($('.run').classList.contains('is-dim')).toBe(false);
@@ -498,10 +499,6 @@ describe('relaunch and visibility', () => {
 
 describe('pie, frame and blocks', () => {
   it('pie slices and block counts', () => {
-    expect(piePath(0)).toBe('');
-    expect(piePath(1)).toMatch(/^M400 70 A330/);
-    expect(piePath(0.25)).toBe('M400 400 L400 70 A330 330 0 0 1 730.00 400.00 Z');
-    expect(piePath(0.75)).toContain(' 0 1 1 ');
     expect(blockCount(5 * MIN)).toBe(5);
     expect(blockCount(12 * MIN)).toBe(12);
     expect(blockCount(MIN)).toBe(10);
@@ -521,15 +518,16 @@ describe('pie, frame and blocks', () => {
   it('pie and frame write only on a visible change', () => {
     const pie = createPie();
     const fill = pie.el.querySelector('.pie__fill');
+    const off = () => Number(fill.getAttribute('stroke-dashoffset'));
     pie.update(1, 'calm');
-    const d = fill.getAttribute('d');
+    expect(off()).toBe(0);
     pie.update(0.99999, 'calm'); // well under a pixel
-    expect(fill.getAttribute('d')).toBe(d);
+    expect(off()).toBe(0);
     pie.update(0.5, 'close');
-    expect(fill.getAttribute('d')).not.toBe(d);
+    expect(off()).toBeCloseTo(PIE_DASH / 2, 1);
     expect(fill.getAttribute('class')).toBe('pie__fill phase-close');
     pie.update(0, 'almost');
-    expect(fill.getAttribute('d')).toBe('');
+    expect(off()).toBeCloseTo(PIE_DASH, 1);
 
     const frame = createFrame();
     const ff = frame.el.querySelector('.frame__fill');
@@ -572,7 +570,7 @@ describe('pie, frame and blocks', () => {
     expect($('.pie-side .run__digits').textContent).toBe('5:00');
     expect($('.run__digits').style.fontSize).toBe('240px');
     vi.advanceTimersByTime(150_000);
-    expect($('.pie__fill').getAttribute('d')).toContain('400.00 730.00'); // half: down to 6 o'clock
+    expect(Number($('.pie__fill').getAttribute('stroke-dashoffset'))).toBeCloseTo(PIE_DASH / 2, 0); // half gone
 
     start('frame');
     expect($('.run__live--frame .frame')).not.toBeNull();
@@ -636,7 +634,7 @@ describe('stopwatch', () => {
     expect(text('.sw__main')).toBe('0:00');
     expect(text('.sw__tenths')).toBe('.0');
     expect(text('.sw-pill')).toBe('Ready');
-    expect(text('.laps__empty')).toContain('▼');
+    expect(text('.laps__empty')).toContain('green button');
     router.dispatch('ok');
     expect(text('.sw-pill')).toBe('Running');
     expect(text('.sw__hints .hint')).toBe('OKPause');
@@ -661,12 +659,12 @@ describe('stopwatch', () => {
 
   it('laps: newest first, last five, fastest and slowest marked', () => {
     const { router, ctx } = open();
-    router.dispatch('down'); // not running: no lap
+    router.dispatch('green'); // not running: no lap
     router.dispatch('ok');
     const gaps = [3000, 2000, 5000, 4000, 4500, 3500];
-    gaps.forEach((g, i) => {
+    gaps.forEach((g) => {
       vi.advanceTimersByTime(g);
-      router.dispatch(i % 2 ? 'green' : 'down');
+      router.dispatch('green');
     });
     expect(text('.laps__head')).toBe('Laps6');
     const rows = lapRows();
@@ -677,6 +675,20 @@ describe('stopwatch', () => {
     expect(rows[3]).toBe('Lap 3Slowest0:05.0');
     expect($('.lap').classList.contains('is-new')).toBe(true);
     expect(ctx.session.stopwatch.laps.length).toBe(6);
+    expect(text('.laps__more')).toBe('Laps 6–2 of 6 · ▲ ▼ for more');
+    // ▼ scrolls to older laps, ▲ back; it stops at the ends
+    router.dispatch('down');
+    router.dispatch('down');
+    expect(lapRows()[0]).toBe('Lap 5' + '0:04.5');
+    expect(lapRows()[4]).toBe('Lap 1' + '0:03.0');
+    expect(text('.laps__more')).toBe('Laps 5–1 of 6 · ▲ ▼ for more');
+    router.dispatch('up');
+    router.dispatch('up');
+    expect(lapRows()[0]).toBe('Lap 60:03.5');
+    vi.advanceTimersByTime(1000);
+    router.dispatch('down');
+    router.dispatch('green'); // a new lap jumps back to the newest
+    expect(lapRows()[0]).toBe('Lap 7Fastest0:01.0');
   });
 
   it('stops at 99 laps with a note', () => {
@@ -687,7 +699,7 @@ describe('stopwatch', () => {
     router.push('stopwatch', { state: { status: 'paused', elapsedMs: 100_000, laps } });
     router.dispatch('ok');
     vi.advanceTimersByTime(1000);
-    router.dispatch('down');
+    router.dispatch('green');
     expect(ctx.toast.show).toHaveBeenCalledWith('That’s 99 laps, the most it can keep');
   });
 

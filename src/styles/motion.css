@@ -92,3 +92,11 @@
 [data-motion="full"] .lap.is-new {
   animation: lap-in 300ms ease-out;
 }
+
+/* Burn-in protection: the picture glides to its new spot (every 30 min). */
+[data-motion="subtle"] .run__stage,
+[data-motion="full"] .run__stage,
+[data-motion="subtle"] .sw__body,
+[data-motion="full"] .sw__body {
+  transition: transform 4s ease-in-out;
+}

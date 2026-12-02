@@ -1,8 +1,9 @@
-// Stopwatch (mockup "Stopwatch"): big M:SS.t digits on the left, the last
-// five laps on the right with the fastest and slowest marked.
+// Stopwatch (mockup "Stopwatch"): big M:SS.t digits on the left, laps on
+// the right (five at a time, newest first) with the fastest and slowest marked.
 //
 // Keys (REWRITE_PLAN §8):
-//   OK / Play-Pause   start or pause         ▼ / Green   lap (while running)
+//   OK / Play-Pause   start or pause         Green       lap (while running)
+//   ▲ ▼               scroll the laps (▼ older, ▲ newer); a new lap jumps back to the top
 //   Back              leave; if it has time on it, "Reset the stopwatch?" first
 //   Stop / Red        "Reset the stopwatch?", then stay, ready to start again
 //
@@ -38,6 +39,7 @@ export function stopwatchScreen(ctx, params = {}) {
   const tenths = settings.get('stopwatch.tenths');
   let state = params.state || sw.create();
   let shownLaps = -1;
+  let lapOffset = 0; // how many of the newest laps are scrolled past
 
   // ---------- DOM ----------
   const header = createHeader(ctx, { title: t('stopwatch.title'), big: true });
@@ -49,16 +51,18 @@ export function stopwatchScreen(ctx, params = {}) {
   const digits = h('div', { class: 'sw__digits digits' }, main, tenths ? tenth : null);
 
   const lapCount = h('span', null);
+  const lapMore = h('p', { class: 'laps__more' });
   const lapList = h('ol', { class: 'laps__list digits' });
   const laps = h('section', { class: 'laps' },
     h('h2', { class: 'laps__head' }, h('span', null, t('stopwatch.laps')), lapCount),
-    lapList);
+    lapList,
+    lapMore);
 
   const hints = createHints([
     ['OK', t('hint.start')],
-    ['▼', t('hint.lap')],
-    [t('common.back').toUpperCase(), t('hint.back')],
     ['dot:green', t('hint.lap')],
+    ['▲ ▼', t('hint.laps')],
+    [t('common.back').toUpperCase(), t('hint.back')],
     ['dot:red', t('hint.reset')],
   ]);
   hints.classList.add('sw__hints');
@@ -70,9 +74,10 @@ export function stopwatchScreen(ctx, params = {}) {
 
   // ---------- Rendering ----------
 
-  function renderLaps() {
-    if (state.laps.length === shownLaps) return;
+  function renderLaps(force) {
+    if (state.laps.length === shownLaps && !force) return;
     const added = state.laps.length > shownLaps && shownLaps !== -1;
+    if (state.laps.length !== shownLaps) lapOffset = 0; // a new lap (or reset): back to the newest
     shownLaps = state.laps.length;
     setText(lapCount, state.laps.length ? String(state.laps.length) : '');
     while (lapList.firstChild) lapList.removeChild(lapList.firstChild);
@@ -82,9 +87,14 @@ export function stopwatchScreen(ctx, params = {}) {
       return;
     }
     const stats = sw.lapStats(state);
-    all.slice(-SHOWN_LAPS).reverse().forEach((l, i) => {
+    const newest = all.slice().reverse();
+    setText(lapMore, newest.length > SHOWN_LAPS
+      ? t('stopwatch.showing', { from: newest[lapOffset].n, to: newest[Math.min(newest.length, lapOffset + SHOWN_LAPS) - 1].n, total: newest.length })
+      : '');
+    newest.slice(lapOffset, lapOffset + SHOWN_LAPS).forEach((l, i) => {
       const kind = stats && l.n === stats.best ? 'best' : stats && l.n === stats.worst ? 'worst' : '';
-      lapList.appendChild(h('li', { class: `lap${i === 0 ? ' is-latest' : ''}${i === 0 && added ? ' is-new' : ''}${kind ? ` lap--${kind}` : ''}` },
+      const latest = i === 0 && lapOffset === 0;
+      lapList.appendChild(h('li', { class: `lap${latest ? ' is-latest' : ''}${latest && added ? ' is-new' : ''}${kind ? ` lap--${kind}` : ''}` },
         h('span', { class: 'lap__name' }, t('stopwatch.lap', { n: l.n }),
           kind ? h('span', { class: 'lap__tag' }, t(`stopwatch.${kind}`)) : null),
         h('span', { class: 'lap__time' }, lapText(l.lapMs, tenths))));
@@ -131,6 +141,15 @@ export function stopwatchScreen(ctx, params = {}) {
     syncAwake();
     render();
     ticker.kick();
+  }
+
+  /** ▲▼: scroll the lap list by one. */
+  function scrollLaps(dir) {
+    const max = Math.max(0, state.laps.length - SHOWN_LAPS);
+    const next = Math.max(0, Math.min(max, lapOffset + dir));
+    if (next === lapOffset) return;
+    lapOffset = next;
+    renderLaps(true);
   }
 
   function lap() {
@@ -206,9 +225,12 @@ export function stopwatchScreen(ctx, params = {}) {
         case 'pause':
           change(sw.pause(state, clock));
           break;
-        case 'down':
         case 'green':
           lap();
+          break;
+        case 'down':
+        case 'up':
+          scrollLaps(action === 'down' ? 1 : -1);
           break;
         case 'back':
           if (state.status === 'idle') router.back();

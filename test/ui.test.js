@@ -166,6 +166,7 @@ const active = () => document.activeElement;
 
 describe('router', () => {
   afterEach(() => {
+    localStorage.clear(); // settings persist in happy-dom's localStorage
     document.body.innerHTML = '';
     vi.useRealTimers();
   });
@@ -274,6 +275,7 @@ describe('router', () => {
 
 describe('dialog', () => {
   afterEach(() => {
+    localStorage.clear(); // settings persist in happy-dom's localStorage
     document.body.innerHTML = '';
   });
 
@@ -335,6 +337,7 @@ describe('dialog', () => {
 
 describe('settings screen', () => {
   afterEach(() => {
+    localStorage.clear(); // settings persist in happy-dom's localStorage
     document.body.innerHTML = '';
   });
 
@@ -372,12 +375,29 @@ describe('settings screen', () => {
     expect(settings.get('display.theme')).toBe('daylight');
     expect(rows()[0].textContent).toContain('Daylight');
     router.dispatch('left');
-    router.dispatch('left'); // already first: nothing
+    router.dispatch('left'); // named options wrap around: first → last
+    expect(settings.get('display.theme')).toBe('contrast');
+    router.dispatch('right'); // and last → first
     expect(settings.get('display.theme')).toBe('midnight');
-    expect(rows()[0].querySelector('.row__arrow').classList.contains('is-off')).toBe(true);
+    expect(rows()[0].querySelector('.row__arrow').classList.contains('is-off')).toBe(false);
     router.dispatch('up'); // clamps
     router.dispatch('down');
     expect(active()).toBe(rows()[1]);
+    expect(rows()[1].querySelector('.swatch')).not.toBeNull(); // accent preview
+    expect(rows()[2].querySelector('.font-sample').textContent).toBe('12:30');
+  });
+
+  it('numbers stop at the ends (no volume 1 → 10 jump)', () => {
+    const { router, settings } = open();
+    router.dispatch('down');
+    router.dispatch('down'); // Sound
+    router.dispatch('right');
+    router.dispatch('down'); // volume
+    settings.set('sound.volume', 1);
+    router.dispatch('left');
+    expect(settings.get('sound.volume')).toBe(1);
+    expect(stepValue(['a', 'b', 'c'], 'a', -1, true)).toBe('c');
+    expect(stepValue(['a', 'b', 'c'], 'c', 1, true)).toBe('a');
   });
 
   it('toggle rows flip with OK and set with ◀▶', () => {
@@ -495,6 +515,7 @@ describe('settings model', () => {
 
 describe('small UI helpers', () => {
   afterEach(() => {
+    localStorage.clear(); // settings persist in happy-dom's localStorage
     document.body.innerHTML = '';
   });
 

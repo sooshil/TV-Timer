@@ -74,20 +74,14 @@ export function createBar(doc = document) {
 }
 
 // ---------- Pie (mockup "Running — Draining pie") ----------
+// Drawn as a circle of radius R/2 with a stroke R wide, so the stroke fills
+// the whole disc. Emptying the stroke with stroke-dashoffset (like the
+// ring) makes the slice, and lets Smooth progress glide it with CSS.
 
 export const PIE_SIZE = 800;
 const PIE_R = 330;
 const PIE_C = PIE_SIZE / 2;
-
-/** SVG path of a pie slice covering `fraction` of the disc, clockwise from 12 o'clock. */
-export function piePath(fraction, r = PIE_R, c = PIE_C) {
-  if (fraction <= 0) return '';
-  if (fraction >= 0.9999) return `M${c} ${c - r} A${r} ${r} 0 1 1 ${c - 0.01} ${c - r} Z`;
-  const a = fraction * 2 * Math.PI;
-  const x = (c + r * Math.sin(a)).toFixed(2);
-  const y = (c - r * Math.cos(a)).toFixed(2);
-  return `M${c} ${c} L${c} ${c - r} A${r} ${r} 0 ${a > Math.PI ? 1 : 0} 1 ${x} ${y} Z`;
-}
+export const PIE_DASH = 2 * Math.PI * (PIE_R / 2);
 
 export function createPie() {
   const ticks = [];
@@ -100,7 +94,16 @@ export function createPie() {
       x2: (PIE_C + 378 * s).toFixed(1), y2: (PIE_C - 378 * co).toFixed(1),
     }));
   }
-  const fill = svg('path', { class: 'pie__fill' });
+  const fill = svg('circle', {
+    class: 'pie__fill',
+    cx: PIE_C,
+    cy: PIE_C,
+    r: PIE_R / 2,
+    fill: 'none',
+    'stroke-width': PIE_R,
+    'stroke-dasharray': PIE_DASH.toFixed(2),
+    transform: `rotate(-90 ${PIE_C} ${PIE_C})`,
+  });
   const el = svg('svg', { class: 'pie', width: PIE_SIZE, height: PIE_SIZE, viewBox: `0 0 ${PIE_SIZE} ${PIE_SIZE}`, 'aria-hidden': 'true' },
     svg('g', { class: 'pie__ticks', 'stroke-width': 8, 'stroke-linecap': 'round' }, ticks),
     svg('circle', { class: 'pie__track', cx: PIE_C, cy: PIE_C, r: PIE_R }),
@@ -113,7 +116,7 @@ export function createPie() {
     el,
     update(fraction, phase) {
       if (last === null || Math.abs(fraction - last) >= step || (fraction === 0 && last !== 0)) {
-        fill.setAttribute('d', piePath(fraction));
+        fill.setAttribute('stroke-dashoffset', (PIE_DASH * (1 - fraction)).toFixed(2));
         last = fraction;
       }
       if (phase !== lastPhase) {
