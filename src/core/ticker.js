@@ -12,6 +12,14 @@
 //   t.stop();
 //
 // The timer functions are injectable so tests can drive them.
+//
+// Why SLACK_MS: the render and the next sleep each read the clock. If a wake
+// lands a fraction of a millisecond before a boundary, the render still
+// shows the old second ("53") while the sleep, computed a moment later, is
+// already past it and waits a whole second, so "52" never appears. The TV
+// showed exactly that every half-minute or so. Waking a few ms after each
+// boundary keeps both reads on the same side of it; 15 ms late is invisible.
+export const SLACK_MS = 15;
 
 const defaults = {
   setTimeout: (fn, ms) => setTimeout(fn, ms),
@@ -39,7 +47,7 @@ export function createTicker(opts) {
         opts.onTick();
         plan();
       });
-    }, Math.max(0, delay));
+    }, Math.max(0, delay) + (opts.slack === undefined ? SLACK_MS : opts.slack));
   }
 
   function cancel() {

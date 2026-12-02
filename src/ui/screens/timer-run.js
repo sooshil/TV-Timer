@@ -25,6 +25,7 @@ import { createHints, createWallClock } from './header.js';
 
 const MIN = 60_000;
 const HINTS_FADE_MS = 5000;
+const FINAL_MS = 10_000;
 const DRIFT_MS = 60_000;
 const DIM_AFTER_MS = 30 * MIN;
 /** A timer found already finished (relaunch, resume) rings only if it ended this recently. */
@@ -50,11 +51,18 @@ export function timerRunScreen(ctx, params) {
   const { t, settings, router, clock, audio } = ctx;
   const style = settings.get('progress.style') === 'bar' ? 'bar' : settings.get('progress.style') === 'none' ? 'none' : 'ring';
   const fmt = settings.get('display.timeFormat');
-  const thresholds = { close: settings.get('progress.closeAt') / 100, almost: settings.get('progress.almostAt') / 100 };
+  // Digits and progress share one colour phase. The final 10 seconds always
+  // count as "almost done", so the coral digits and coral ring arrive together.
+  const thresholds = {
+    close: settings.get('progress.closeAt') / 100,
+    almost: settings.get('progress.almostAt') / 100,
+    almostMs: FINAL_MS,
+  };
 
   let state = params.state || cd.start(cd.create(params.durationMs), clock);
   let silenced = false;
   let lastRem = null;
+  let shownPhase = 'calm';
 
   // ---------- DOM ----------
   const digits = h('span', { class: 'run__digits digits' });
@@ -104,7 +112,7 @@ export function timerRunScreen(ctx, params) {
 
   const stage = h('div', { class: 'run__stage' }, live, doneView);
   // The screen itself holds focus while the timer runs (no buttons to focus).
-  const el = h('div', { class: `run run--${style}`, tabindex: '-1' }, stage, showClock ? clockEl : null, hints);
+  const el = h('div', { class: `run run--${style} tone-calm`, tabindex: '-1' }, stage, showClock ? clockEl : null, hints);
   if (settings.get('progress.smooth')) el.classList.add('is-smooth');
 
   // ---------- Persistence & side effects ----------
@@ -154,13 +162,18 @@ export function timerRunScreen(ctx, params) {
   function renderLive() {
     const rem = cd.remaining(state, clock);
     const text = formatCountdown(rem, fmt);
-    const final = state.status === 'running' && rem > 0 && rem <= 10_000;
+    const final = state.status === 'running' && rem > 0 && rem <= FINAL_MS;
     const phase = settings.get('progress.colorPhases') ? cd.phase(state, clock, thresholds) : 'calm';
     setText(digits, text);
     digits.style.fontSize = `${style === 'ring' ? ringDigitSize(text) : barDigitSize(text, final)}px`;
     setText(ofTotal, t('timer.of', { total: formatCountdown(state.totalMs, fmt) }));
     toggleClass(el, 'is-paused', state.status === 'paused');
     toggleClass(el, 'is-final', final);
+    if (phase !== shownPhase) {
+      el.classList.remove(`tone-${shownPhase}`);
+      el.classList.add(`tone-${phase}`);
+      shownPhase = phase;
+    }
     if (visual) visual.update(cd.progress(state, clock), phase);
     if (style !== 'ring') {
       const total = el.querySelector('.bar__total');
@@ -205,7 +218,7 @@ export function timerRunScreen(ctx, params) {
     if (!router.layerOpen) againBtn.focus();
   }
 
-  const ticker = createTicker({ nextDelay: () => cd.nextChangeIn(state, clock), onTick, env: ctx.tickerEnv });
+  const ticker = createTicker({ nextDelay: () => cd.nextChangeIn(state, clock), onTick, env: ctx.tickerEnv, slack: ctx.tickerSlack });
 
   function change(next) {
     if (next === state) return;

@@ -57,6 +57,7 @@ describe('ticker', () => {
     const shown = [];
     const t = createTicker({
       env: loop.env,
+      slack: 0,
       nextDelay: () => cd.nextChangeIn(s, clock),
       onTick: () => {
         s = cd.update(s, clock);
@@ -69,6 +70,38 @@ describe('ticker', () => {
     t.stop();
     expect(t.running).toBe(false);
     expect(loop.pending).toBe(0);
+  });
+
+  it('never skips a second when a wake lands just before a boundary (TV bug)', () => {
+    // A TV timer that fires 0.5 ms early, and a render that takes 1 ms: the
+    // render reads the old second, the next sleep is planned after the
+    // boundary. Without slack the next second is skipped.
+    function run(slack) {
+      const clock = createFakeClock();
+      const loop = fakeEnv(clock);
+      const early = Object.assign({}, loop.env, { setTimeout: (fn, ms) => loop.env.setTimeout(fn, Math.max(0, ms - 0.5)) });
+      let s = cd.start(cd.create(5000), clock);
+      const shown = [];
+      const t = createTicker({
+        env: early,
+        slack,
+        nextDelay: () => cd.nextChangeIn(s, clock),
+        onTick: () => {
+          s = cd.update(s, clock);
+          shown.push(s.status === 'finished' ? 'done' : formatCountdown(cd.remaining(s, clock)));
+          clock.advance(1); // render cost
+        },
+      });
+      t.start();
+      loop.runUntil(clock.now() + 6000);
+      t.stop();
+      return shown;
+    }
+    // The bug's signature: a wake that re-renders the second already shown,
+    // after which every number arrives a second late (on the TV, where early
+    // wakes are sporadic, the next on-time wake then skips a number).
+    expect(run(0).slice(0, 3)).toEqual(['5', '5', '4']);
+    expect(run(undefined)).toEqual(['5', '4', '3', '2', '1', 'done']); // default slack fixes it
   });
 
   it('goes idle by itself when nextDelay returns null (paused)', () => {
@@ -86,7 +119,7 @@ describe('ticker', () => {
     const clock = createFakeClock();
     const loop = fakeEnv(clock);
     let ticks = 0;
-    const t = createTicker({ env: loop.env, nextDelay: () => 1000, onTick: () => ticks++ });
+    const t = createTicker({ env: loop.env, slack: 0, nextDelay: () => 1000, onTick: () => ticks++ });
     t.start();
     t.start();
     expect(ticks).toBe(1);
@@ -100,7 +133,7 @@ describe('ticker', () => {
     const clock = createFakeClock();
     const loop = fakeEnv(clock);
     let ticks = 0;
-    const t = createTicker({ env: loop.env, nextDelay: () => 1000, onTick: () => ticks++ });
+    const t = createTicker({ env: loop.env, slack: 0, nextDelay: () => 1000, onTick: () => ticks++ });
     t.start();
     loop.runUntil(clock.now() + 500);
     t.kick();

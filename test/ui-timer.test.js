@@ -52,6 +52,7 @@ function makeApp({ settings: preset = {}, session = {} } = {}) {
     persist: vi.fn(),
     version: 'test',
     toast: { show: vi.fn() },
+    tickerSlack: 0, // exact boundaries keep these tests simple; ticker.test.js covers the slack
     tickerEnv: {
       setTimeout: (fn, ms) => setTimeout(fn, ms),
       clearTimeout: (id) => clearTimeout(id),
@@ -357,6 +358,21 @@ describe('running timer', () => {
     expect(ctx.audio.cues.filter((c) => c === 'tick').length).toBe(0); // 11 s left
     vi.advanceTimersByTime(11_000);
     expect(ctx.audio.cues.filter((c) => c === 'tick').length).toBe(10); // 10 … 1
+  });
+
+  it('digits change colour together with the ring', () => {
+    startTimer(60_000);
+    const run = $('.run');
+    const ring = $('.ring__fill');
+    vi.advanceTimersByTime(44_000);
+    expect(run.classList.contains('tone-calm')).toBe(true);
+    vi.advanceTimersByTime(1000); // 15 s left
+    expect(run.classList.contains('tone-close')).toBe(true);
+    expect(ring.getAttribute('class')).toBe('ring__fill phase-close');
+    vi.advanceTimersByTime(5000); // 10 s left
+    expect(run.classList.contains('tone-almost')).toBe(true);
+    expect(run.classList.contains('tone-close')).toBe(false);
+    expect(ring.getAttribute('class')).toBe('ring__fill phase-almost');
   });
 
   it('no colour phases, no overtime and no confetti when switched off', () => {

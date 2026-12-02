@@ -183,6 +183,18 @@ describe('progress and phases', () => {
     expect(cd.phase(s, clock)).toBe('done');
   });
 
+  it('the final stretch counts as "almost" for timers longer than it', () => {
+    const th = { close: 0.25, almost: 0.1, almostMs: 10_000 };
+    const s = cd.start(cd.create(60_000), clock);
+    clock.advance(45_000);
+    expect(cd.phase(s, clock, th)).toBe('close'); // 15 s = 25 %
+    clock.advance(5000);
+    expect(cd.phase(s, clock, th)).toBe('almost'); // 10 s left, not 6 s
+    expect(cd.phase(s, clock)).toBe('close'); // without almostMs: still close
+    const short = cd.start(cd.create(8000), clock);
+    expect(cd.phase(short, clock, th)).toBe('calm'); // a timer shorter than the stretch isn't all coral
+  });
+
   it('accepts custom thresholds', () => {
     const s = cd.start(cd.create(100_000), clock);
     clock.advance(55_000);

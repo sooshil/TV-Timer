@@ -380,7 +380,9 @@
   margin-bottom: 28px;
 }
 
-.run.is-paused .run__digits {
+.run.is-paused .run__digits,
+.run.is-paused.tone-close .run__digits,
+.run.is-paused.tone-almost .run__digits {
   color: var(--muted);
 }
 
@@ -463,7 +465,12 @@
   display: none;
 }
 
-.run.is-final .run__digits {
+/* Digits take the same colour as the progress visual (calm stays white). */
+.run.tone-close .run__digits {
+  color: var(--phase-close);
+}
+
+.run.tone-almost .run__digits {
   color: var(--phase-done);
 }
 

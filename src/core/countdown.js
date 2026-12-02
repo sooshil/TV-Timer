@@ -129,11 +129,17 @@ export function progress(s, clock) {
 /**
  * Color phase: 'calm' → 'close' → 'almost' → 'done'. Thresholds are fractions
  * of the total ("getting close" at 25 % left, "almost done" at 10 %).
+ * Optional `almostMs`: also count as 'almost' once this little time is left
+ * (the final 10 seconds), for timers longer than that. Without it a 1-minute
+ * timer would only turn "almost done" at 6 s, after its final-seconds
+ * emphasis started at 10.
  */
 export function phase(s, clock, thresholds = DEFAULT_PHASES) {
   if (s.status === 'finished') return 'done';
   const p = progress(s, clock);
-  if (p <= thresholds.almost) return 'almost';
+  const finalStretch = thresholds.almostMs > 0 && s.totalMs > thresholds.almostMs
+    && remaining(s, clock) <= thresholds.almostMs;
+  if (p <= thresholds.almost || finalStretch) return 'almost';
   if (p <= thresholds.close) return 'close';
   return 'calm';
 }
