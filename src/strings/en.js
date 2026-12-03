@@ -310,7 +310,7 @@ export default {
   // Typing a name
   'text.routineTitle': 'Name this routine',
   'text.stepTitle': 'Name this step',
-  'text.note': 'Type with the remote’s keyboard, then press Done.',
+  'text.note': 'Type with the remote’s keyboard, press Done, then Save.',
   'text.save': 'Save',
   'text.clear': 'Use the steps',
 

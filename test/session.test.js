@@ -48,6 +48,20 @@ describe('recents', () => {
     expect(cleanRecents([MIN, MIN, -1, 'x', 1.5, MAX_DURATION_MS + 1, 2 * MIN])).toEqual([MIN, 2 * MIN]);
     expect(cleanRecents(null)).toEqual([]);
   });
+
+  it('keeps a picture with a recent, as a different entry from the plain time', () => {
+    const park = { pic: 'park' };
+    let r = addRecent([], 10 * MIN);
+    r = addRecent(r, 10 * MIN, park);
+    expect(r).toEqual([{ ms: 10 * MIN, tag: park }, 10 * MIN]);
+    r = addRecent(r, 10 * MIN, { pic: 'park' }); // same again: moves to the front, no copy
+    expect(r.length).toBe(2);
+    r = addRecent(r, 10 * MIN, { pic: 'star', label: 'Piano' });
+    expect(r[0]).toEqual({ ms: 10 * MIN, tag: { pic: 'star', label: 'Piano' } });
+    expect(r.length).toBe(3);
+    expect(cleanRecents([{ ms: MIN, tag: park }, { ms: MIN, tag: { pic: 'park' } }, { ms: MIN, tag: { pic: '<x>' } }, { ms: -1 }, null, MIN]))
+      .toEqual([{ ms: MIN, tag: park }, MIN]); // a bad tag falls back to the plain time, already listed
+  });
 });
 
 describe('clock', () => {

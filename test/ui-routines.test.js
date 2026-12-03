@@ -381,7 +381,10 @@ describe('routine builder', () => {
     expect(active()).toBe(input);
     input.value = '  After school ';
     router.dispatch('left'); // the field keeps arrows
-    router.dispatch('ok');
+    router.dispatch('ok'); // keyboard Done: the dialog stays, Save takes focus
+    expect($('.text-field')).not.toBeNull();
+    expect(active()).toBe($$('.dialog__btn')[0]);
+    router.dispatch('ok'); // Save
     await flush();
     expect(text('.bname__val')).toBe('After school');
     expect(text('.bname__note')).toContain('OK to rename');
@@ -397,7 +400,8 @@ describe('routine builder', () => {
     await flush();
     expect(text('.bname__val')).toBe('Play → Homework');
     $('.bname').click();
-    router.dispatch('back');
+    router.dispatch('back'); // out of the field
+    router.dispatch('back'); // cancel
     await flush();
     expect($('.dialog')).toBeNull();
   });
@@ -412,7 +416,8 @@ describe('step screens', () => {
     expect(active().getAttribute('data-pic')).toBe('bed');
     $('.step__type').click();
     $('.text-field').value = '';
-    router.dispatch('ok'); // empty: nothing
+    router.dispatch('ok'); // keyboard Done
+    router.dispatch('ok'); // Save, empty: nothing
     await flush();
     expect(done).not.toHaveBeenCalled();
     $('.step__type').click();
@@ -469,7 +474,10 @@ describe('step screens', () => {
   it('askText resolves null on Back', async () => {
     const { router } = makeApp();
     router.push('home');
-    const p = askText(router, { t, title: 'Name' });
+    const p = askText(router, { t, title: 'Name', value: 'Lego' });
+    router.dispatch('back'); // keyboard Cancel: only leaves the field
+    expect(active()).toBe($$('.dialog__btn')[0]);
+    expect($('.text-field').value).toBe('Lego');
     router.dispatch('back');
     expect(await p).toBeNull();
   });

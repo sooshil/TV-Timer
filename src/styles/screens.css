@@ -1940,3 +1940,37 @@
 .run__done.has-tag .done__name {
   margin-top: 64px;
 }
+
+/* Home: a recent timer with a picture */
+
+.chip--tag {
+  display: flex;
+  align-items: center;
+  padding: 0 36px 0 24px;
+  text-align: left;
+}
+
+.chip__pic {
+  display: flex;
+  margin-right: 18px;
+}
+
+.chip__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.chip__time {
+  font-size: 42px;
+  line-height: 1.1;
+}
+
+.chip__name {
+  max-width: 200px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

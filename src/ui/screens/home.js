@@ -2,8 +2,10 @@
 // Arrow keys move between tiles with spatial focus; colour keys are shortcuts.
 
 import { formatCountdown } from '../../core/format.js';
+import { recentMs, recentTag } from '../../core/recents.js';
 import { h } from '../dom.js';
 import { icon } from '../icons.js';
+import { picture, stepName } from '../pictures.js';
 import { createHeader, createHints } from './header.js';
 
 const TILES = ['timer', 'stopwatch', 'until', 'routines', 'settings'];
@@ -16,7 +18,22 @@ export function homeScreen(ctx) {
     if (id === 'settings' || id === 'timer' || id === 'stopwatch' || id === 'routines' || id === 'until') router.push(id);
     else router.push('soon', { title: t(`home.${id}`) });
   };
-  const run = (durationMs) => router.push('run', { durationMs });
+  /** Run a recent entry again, picture and all. */
+  const run = (entry) => {
+    const tag = recentTag(entry);
+    router.push('run', tag ? { durationMs: recentMs(entry), tag } : { durationMs: recentMs(entry) });
+  };
+
+  function chip(entry) {
+    const tag = recentTag(entry);
+    const time = formatCountdown(recentMs(entry));
+    if (!tag) return h('button', { class: 'chip focusable digits', on: { click: () => run(entry) } }, time);
+    return h('button', { class: 'chip chip--tag focusable', on: { click: () => run(entry) } },
+      h('span', { class: 'chip__pic', html: picture(tag.pic, 72) }),
+      h('span', { class: 'chip__text' },
+        h('span', { class: 'chip__time digits' }, time),
+        h('span', { class: 'chip__name' }, stepName(tag, t))));
+  }
 
   const tiles = TILES.map((id, i) =>
     h('button', { class: `tile focusable${i === 0 ? ' tile--primary' : ''}`, data: { id }, on: { click: () => open(id) } },
@@ -36,8 +53,7 @@ export function homeScreen(ctx) {
     const focusedIndex = Array.prototype.indexOf.call(recentBox.querySelectorAll('.chip'), document.activeElement);
     while (recentBox.firstChild) recentBox.removeChild(recentBox.firstChild);
     recentBox.appendChild(recents.length
-      ? h('div', { class: 'recent' }, recents.map((ms) =>
-        h('button', { class: 'chip focusable digits', on: { click: () => run(ms) } }, formatCountdown(ms))))
+      ? h('div', { class: 'recent' }, recents.map(chip))
       : h('p', { class: 'recent__empty' }, t('home.recentEmpty')));
     if (focusedIndex !== -1) {
       const chips = recentBox.querySelectorAll('.chip');

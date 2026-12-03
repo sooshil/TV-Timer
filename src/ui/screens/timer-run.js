@@ -425,7 +425,7 @@ export function timerRunScreen(ctx, params) {
   }
 
   function remember() {
-    ctx.session.recents = addRecent(ctx.session.recents, state.durationMs);
+    ctx.session.recents = addRecent(ctx.session.recents, state.durationMs, tag);
     ctx.persist();
   }
 

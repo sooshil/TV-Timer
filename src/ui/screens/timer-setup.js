@@ -11,6 +11,7 @@ import { createWheel } from '../components/wheel.js';
 import { h, setText, toggleClass } from '../dom.js';
 import { askText } from '../components/text-input.js';
 import { icon } from '../icons.js';
+import { recentMs, recentTag } from '../../core/recents.js';
 import { MAX_TAG_LABEL } from '../../core/tag.js';
 import { TIMER_PICS, picture, stepName } from '../pictures.js';
 import { createHeader, createHints } from './header.js';
@@ -49,7 +50,8 @@ export function timerSetupScreen(ctx) {
   });
 
   const recents = ctx.session.recents;
-  const initial = settings.get('timer.rememberLast') && recents.length ? recents[0] : DEFAULT_CUSTOM_MS;
+  const last = settings.get('timer.rememberLast') && recents.length ? recents[0] : null;
+  const initial = last ? recentMs(last) : DEFAULT_CUSTOM_MS;
   const startLabel = h('span');
   const startBtn = h('button', { class: 'start focusable', on: { click: () => start(wheel.value) } },
     h('span', { class: 'start__icon', html: icon('play', 40) }), startLabel);
@@ -74,7 +76,7 @@ export function timerSetupScreen(ctx) {
     tagBtns.forEach((b) => toggleClass(b, 'is-on', b === on));
     setText(tagName, tag ? `· ${stepName(tag, t)}` : '');
   }
-  setTag(null);
+  setTag(last ? recentTag(last) : null); // "remember last" brings its picture too
 
   async function typeName() {
     const label = await askText(router, {

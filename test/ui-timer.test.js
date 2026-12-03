@@ -229,7 +229,8 @@ describe('timer setup', () => {
     expect(text('.tagrow__name')).toBe('· Swings');
     expect(btns[7].classList.contains('is-on')).toBe(true);
     btns[7].click();
-    router.dispatch('back'); // cancelled: unchanged
+    router.dispatch('back'); // leaves the field…
+    router.dispatch('back'); // …then cancels: unchanged
     await flush();
     expect(text('.tagrow__name')).toBe('· Swings');
     $('.pick').click();
@@ -248,6 +249,25 @@ describe('timer setup', () => {
     expect(all('.tagbtn')[0].classList.contains('is-on')).toBe(true);
     $('.start').click();
     expect($('.run__tag')).toBeNull();
+  });
+
+  it('a timer with a picture is remembered with it, and runs again with it from Home', () => {
+    const { router, ctx } = makeApp();
+    router.push('home');
+    router.push('run', { durationMs: 3 * MIN, tag: { pic: 'park' } });
+    expect(ctx.session.recents).toEqual([{ ms: 3 * MIN, tag: { pic: 'park' } }]);
+    router.back();
+    expect(text('.chip__time')).toBe('3:00');
+    expect(text('.chip__name')).toBe('Park');
+    $('.chip').click();
+    expect(text('.run__tag .nn__name')).toBe('Park');
+    router.back();
+    router.dispatch('yellow'); // the newest recent, picture included
+    expect(text('.run__tag .nn__name')).toBe('Park');
+    router.back();
+    router.push('timer'); // "remember last" brings the picture back too
+    expect(text('.start')).toBe('Start 3:00');
+    expect(text('.tagrow__name')).toBe('· Park');
   });
 
   it('remembers the last timer when that setting is on', () => {

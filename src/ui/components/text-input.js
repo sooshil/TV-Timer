@@ -1,6 +1,9 @@
 // Typing a name (routine names, "Something else?" steps). A dialog with a
-// text field: focusing it brings up the TV's on-screen keyboard, whose Done
-// key arrives as OK. ▼ moves to the buttons, ▲ back to the field.
+// text field: focusing it brings up the TV's on-screen keyboard. Closing
+// the keyboard (Done arrives as OK, Cancel as Back) only moves focus to
+// Save, so the family sees what they typed and saves it on purpose; tested
+// on the TV, closing the whole dialog with the keyboard was confusing.
+// ▼ moves to the buttons, ▲ back to the field. Back on a button cancels.
 //
 //   const name = await askText(router, { title, value, maxLength, clearLabel });
 //   // a trimmed string, '' when cleared (clearLabel), or null (cancelled)
@@ -49,9 +52,10 @@ export function askText(router, opts) {
       onAction(action, info = {}) {
         if (info.repeat && action === 'ok') return true;
         const inField = document.activeElement === input;
-        if (action === 'back') finish(null);
-        else if (action === 'ok' && inField) save();
-        else if (action === 'down' && inField) buttons[0].focus();
+        if ((action === 'ok' || action === 'back' || action === 'down') && inField) {
+          input.blur(); // hides the on-screen keyboard
+          buttons[0].focus();
+        } else if (action === 'back') finish(null);
         else if (action === 'up' && !inField) input.focus();
         else if (inField) return true; // the field keeps everything else
         else return !(action === 'left' || action === 'right' || action === 'ok');
