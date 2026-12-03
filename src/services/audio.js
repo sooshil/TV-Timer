@@ -104,7 +104,7 @@ export function createAudio(opts = {}) {
       return playSound(ALARMS[id]);
     },
 
-    /** Play a short cue: 'warning', 'tick' or 'transition'. */
+    /** Play a short cue: 'warning' (5 min), 'warning1' (1 min), 'tick' or 'transition'. */
     cue(id) {
       return playSound(CUES[id]);
     },

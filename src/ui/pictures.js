@@ -15,12 +15,16 @@ const P = {
   screen: ['#FB7185', '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>'],
   music: ['#A5B4FC', '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
   break: ['#3DDBB4', '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9.5 2.5h5"/>'],
+  car: ['#FB923C', '<path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>'],
   // For a step the family names themselves ("Something else?").
   star: ['#FFD447', '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'],
 };
 
 /** The pictures offered in the picker, in mockup order ('star' is for typed names). */
 export const PICTURE_IDS = ['play', 'homework', 'read', 'park', 'meal', 'bath', 'teeth', 'bed', 'tidy', 'screen', 'music', 'break'];
+
+/** The pictures offered for a single timer (mockup "Set a timer"). */
+export const TIMER_PICS = ['park', 'read', 'play', 'meal', 'bed', 'car'];
 
 /** A sensible first time for a new step with this picture. */
 export const DEFAULT_STEP_MIN = { teeth: 3, break: 5, bath: 15, meal: 20, read: 15, tidy: 10 };

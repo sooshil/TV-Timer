@@ -2,14 +2,16 @@
 // restarted the app from scratch, so a running timer or stopwatch is saved at
 // every state change (not every tick) and restored at launch.
 //
-// Stored under "tvtimer.session": { countdown, until, stopwatch, routine, recents }.
-// `until` marks the countdown as an Until one (counting down to a clock time).
+// Stored under "tvtimer.session": { countdown, until, tag, stopwatch, routine, recents }.
+// `until` marks the countdown as an Until one (counting down to a clock time);
+// `tag` is a single countdown's optional picture and name, { pic, label? }.
 // A running routine keeps its current step's countdown inside `routine`.
 
 import * as countdown from '../core/countdown.js';
 import * as routine from '../core/routine.js';
 import * as stopwatch from '../core/stopwatch.js';
 import { cleanRecents } from '../core/recents.js';
+import { cleanTag } from '../core/tag.js';
 
 export const SESSION_KEY = 'session';
 export const SESSION_VERSION = 1;
@@ -27,6 +29,7 @@ export function loadSession(storage, clock) {
   return {
     countdown: c && c.status !== 'idle' ? c : null,
     until: !!(data.until && c && c.status !== 'idle'),
+    tag: c && c.status !== 'idle' ? cleanTag(data.tag) : null,
     stopwatch: s && s.status !== 'idle' ? s : null,
     routine: r,
     recents: cleanRecents(data.recents),
@@ -41,6 +44,7 @@ export function saveSession(storage, clock, session) {
   return storage.write(SESSION_KEY, SESSION_VERSION, {
     countdown: c && c.status !== 'idle' ? countdown.serialize(c, clock) : null,
     until: !!(session.until && c && c.status !== 'idle'),
+    tag: c && c.status !== 'idle' ? cleanTag(session.tag) : null,
     stopwatch: s && s.status !== 'idle' ? stopwatch.serialize(s, clock) : null,
     routine: r ? routine.serialize(r, clock) : null,
     recents: session.recents || [],

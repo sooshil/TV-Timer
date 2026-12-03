@@ -8,8 +8,9 @@
 //
 // The plan also wants 2–4 sampled sounds (classic alarm, gentle wake,
 // fanfare). Until CC0 recordings are chosen, 'classic', 'gentle' and
-// 'fanfare' are synthesised stand-ins with the same ids, so swapping in a
-// sample later needs no settings migration.
+// 'fanfare' are synthesised with the same ids (layered partials, so they
+// sound less like test tones), and swapping in a sample later needs no
+// settings migration.
 
 const n = (t, freq, dur, type = 'sine', gain = 1, attack = 0.01) => ({ t, freq, dur, type, gain, attack });
 
@@ -18,6 +19,10 @@ const C5 = 523.25;
 const E5 = 659.25;
 const G4 = 392.0;
 const G5 = 783.99;
+const A4 = 440.0;
+const D5 = 587.33;
+const F5 = 698.46;
+const B5 = 987.77;
 const C6 = 1046.5;
 const A5 = 880.0;
 const E6 = 1318.51;
@@ -25,6 +30,21 @@ const E6 = 1318.51;
 /** Bell: a fundamental plus inharmonic partials, long decay. */
 function bellStrike(at, f) {
   return [n(at, f, 1.8, 'sine', 1), n(at, f * 2.76, 1.2, 'sine', 0.35), n(at, f * 5.4, 0.6, 'sine', 0.15)];
+}
+
+/** A brass-ish note: a triangle body with a quieter saw-like edge an octave up. */
+function horn(at, f, dur, gain = 0.8) {
+  return [n(at, f, dur, 'triangle', gain, 0.02), n(at, f * 2, dur * 0.8, 'sawtooth', gain * 0.12, 0.03)];
+}
+
+/** A soft pad note: sine plus a faint fifth above, slow attack. */
+function pad(at, f, dur, gain) {
+  return [n(at, f, dur, 'sine', gain, 0.35), n(at, f * 1.5, dur * 0.9, 'sine', gain * 0.25, 0.45)];
+}
+
+/** An old twin-bell clock: two hammer hits, each a bright inharmonic clang. */
+function clang(at, f) {
+  return [n(at, f, 0.09, 'square', 0.22, 0.002), n(at, f * 2.4, 0.07, 'sine', 0.25, 0.002), n(at, f * 3.9, 0.05, 'sine', 0.12, 0.002)];
 }
 
 export const ALARMS = {
@@ -38,21 +58,32 @@ export const ALARMS = {
     period: 1.6,
     notes: [C5, E5, G5, C6].map((f, i) => n(i * 0.14, f, 0.45, 'triangle', 0.9, 0.005)),
   },
+  // A wind-up clock's bells: a fast hammer run, then a breath.
   classic: {
-    period: 1.0,
-    notes: [0, 0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42].map((at, i) =>
-      n(at, i % 2 ? 900 : 1200, 0.055, 'square', 0.3, 0.003)),
+    period: 1.1,
+    notes: [].concat(...[0, 0.07, 0.14, 0.21, 0.28, 0.35, 0.42, 0.49, 0.56].map((at, i) => clang(at, i % 2 ? 1180 : 1320))),
   },
-  gentle: { period: 3.0, notes: [n(0, C5, 1.6, 'sine', 0.8, 0.3), n(0.5, E5, 1.6, 'sine', 0.6, 0.3), n(1.0, G5, 1.8, 'sine', 0.5, 0.3)] },
+  // Wake gently: a rising major chord that swells, then a high sparkle.
+  gentle: {
+    period: 4.0,
+    notes: [].concat(pad(0, C5, 2.4, 0.6), pad(0.45, E5, 2.2, 0.45), pad(0.9, G5, 2.2, 0.4), [n(1.6, C6, 1.4, 'sine', 0.22, 0.08)]),
+  },
+  // "Ta-da!" for kids: a pick-up run into a held chord.
   fanfare: {
-    period: 2.4,
-    notes: [n(0, G4, 0.18, 'triangle'), n(0.2, C5, 0.18, 'triangle'), n(0.4, E5, 0.18, 'triangle'), n(0.6, G5, 0.9, 'triangle')],
+    period: 2.8,
+    notes: [].concat(
+      horn(0, G4, 0.16), horn(0.17, G4, 0.16), horn(0.34, G4, 0.16),
+      horn(0.52, C5, 0.5, 0.9), horn(1.02, A4, 0.16), horn(1.2, B5 / 2, 0.16),
+      horn(1.38, C5, 1.1, 0.9), horn(1.38, E5, 1.1, 0.5), horn(1.38, G5, 1.1, 0.4)),
   },
 };
 
 /** Short cues: warning chimes, the last-10-seconds tick, routine transitions. */
 export const CUES = {
-  warning: { notes: [n(0, E5, 0.5, 'sine', 0.7), n(0.15, A5, 0.7, 'sine', 0.6)] },
+  // Five minutes left: two calm notes. One minute left: three, higher, so
+  // it's clear which one just played without looking.
+  warning: { notes: [n(0, D5, 0.6, 'sine', 0.7), n(0.2, A5, 0.9, 'sine', 0.6)] },
+  warning1: { notes: [n(0, F5, 0.4, 'sine', 0.7), n(0.16, A5, 0.4, 'sine', 0.65), n(0.32, D5 * 2, 0.9, 'sine', 0.6)] },
   tick: { notes: [n(0, 1500, 0.03, 'square', 0.25, 0.002)] },
   transition: { notes: [n(0, C5, 0.25, 'triangle', 0.8), n(0.12, G5, 0.5, 'triangle', 0.8)] },
 };

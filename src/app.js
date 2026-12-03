@@ -88,7 +88,7 @@ function start() {
   // With both, the timer goes on top; Back from it shows the stopwatch.
   if (session.stopwatch) router.push('stopwatch', { state: session.stopwatch });
   if (session.routine) router.push('run', { run: session.routine });
-  else if (session.countdown) router.push('run', { state: session.countdown, until: session.until });
+  else if (session.countdown) router.push('run', { state: session.countdown, until: session.until, tag: session.tag });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

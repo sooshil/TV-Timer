@@ -33,6 +33,7 @@ import { createConfetti } from '../components/confetti.js';
 import { createBar, createBlocks, createFrame, createPie, createRing } from '../components/progress.js';
 import { h, setText, toggleClass } from '../dom.js';
 import { icon } from '../icons.js';
+import { cleanTag } from '../../core/tag.js';
 import { picture, stepName } from '../pictures.js';
 import { createHints, createWallClock } from './header.js';
 import { routineName } from './routine-text.js';
@@ -80,6 +81,8 @@ export function timerRunScreen(ctx, params) {
   let state = run ? run.cd : params.state || cd.start(cd.create(params.durationMs), clock);
   const waiting = () => !!(run && run.waiting);
   const until = !run && !!params.until;
+  /** A single timer's picture and name ("Park"), or null. */
+  const tag = run || until ? null : cleanTag(params.tag);
   const clockMode = settings.get('display.clock') === '24h' ? '24h' : '12h';
   /** Until: the clock time it ends, "4:30 PM". */
   const targetText = () => formatClock(new Date(
@@ -129,10 +132,13 @@ export function timerRunScreen(ctx, params) {
   const confetti = settings.get('motion.celebrate') ? createConfetti() : null;
   const doneTitle = h('h1', { class: 'done__title' }, t(run ? 'run.allDone' : 'timer.timesUp'));
   if (until) againBtn.style.display = 'none'; // that time has passed
-  const doneView = h('div', { class: 'run__done' },
+  const doneView = h('div', { class: `run__done${tag ? ' has-tag' : ''}` },
     confetti ? confetti.el : null,
     alarmPill,
-    h('div', { class: 'done__badge', html: icon(run ? 'check' : until ? 'until' : 'timer', 140, run ? 2.6 : 2) }),
+    tag
+      ? h('div', { class: 'done__badge done__badge--pic', html: picture(tag.pic, 240) })
+      : h('div', { class: 'done__badge', html: icon(run ? 'check' : until ? 'until' : 'timer', 140, run ? 2.6 : 2) }),
+    tag ? h('p', { class: 'done__name' }, stepName(tag, t)) : null,
     doneTitle,
     overText,
     h('div', { class: 'done__actions' }, againBtn, doneBtn));
@@ -148,6 +154,10 @@ export function timerRunScreen(ctx, params) {
   const nowNext = run ? h('div', { class: 'nownext' },
     h('div', { class: 'nn nn--now' }, nowPic, h('span', { class: 'nn__text' }, h('span', { class: 'nn__k' }, t('run.now')), nowName)),
     nextArrow, nextBox, stepOf) : null;
+  // Single timer with a picture: just the Now pill, without "NOW".
+  const tagStrip = tag ? h('div', { class: 'nownext run__tag' },
+    h('div', { class: 'nn nn--now' }, h('span', { html: picture(tag.pic, 64) }),
+      h('span', { class: 'nn__text' }, h('span', { class: 'nn__name' }, stepName(tag, t))))) : null;
   const waitPic = h('div', { class: 'wait__pic' });
   const waitTitle = h('h1', { class: 'wait__title' });
   const waitBtn = h('button', { class: 'done__again wait__btn focusable', on: { click: () => startNext() } });
@@ -162,7 +172,7 @@ export function timerRunScreen(ctx, params) {
   ].filter(Boolean));
   hints.classList.add('run__hints');
 
-  const stage = h('div', { class: 'run__stage' }, nowNext, live, waitView, doneView);
+  const stage = h('div', { class: 'run__stage' }, nowNext || tagStrip, live, waitView, doneView);
   // The screen itself holds focus while the timer runs (no buttons to focus).
   const el = h('div', { class: `run run--${style} tone-calm${run ? ' is-routine' : ''}`, tabindex: '-1' }, stage, showClock ? clockEl : null, hints);
   if (settings.get('progress.smooth')) el.classList.add('is-smooth');
@@ -177,6 +187,7 @@ export function timerRunScreen(ctx, params) {
     } else {
       ctx.session.countdown = state.status === 'idle' ? null : state;
       ctx.session.until = until && state.status !== 'idle';
+      ctx.session.tag = state.status === 'idle' ? null : tag;
     }
     ctx.persist();
   }
@@ -206,10 +217,17 @@ export function timerRunScreen(ctx, params) {
 
   // ---------- Rendering ----------
 
+  /** A warning chime, and the same news on screen for anyone who missed it. */
+  function warn(point) {
+    const mins = Math.round(point / MIN);
+    audio.cue(mins === 1 ? 'warning1' : 'warning');
+    if (!router.layerOpen) ctx.toast.show(mins === 1 ? t('timer.oneMinLeft') : t('timer.minLeft', { n: mins }));
+  }
+
   function cues(rem) {
     if (lastRem !== null && state.status === 'running') {
       for (const p of warningPoints(settings.get('sound.warnings'))) {
-        if (lastRem > p && rem <= p && state.totalMs > p) audio.cue('warning');
+        if (lastRem > p && rem <= p && state.totalMs > p) warn(p);
       }
       const before = remainingSeconds(lastRem);
       const now = remainingSeconds(rem);

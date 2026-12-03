@@ -28,11 +28,11 @@ describe('session (relaunch)', () => {
   it('has nothing to resume for idle parts or an empty store', () => {
     const storage = createStorage(undefined);
     const clock = createFakeClock();
-    expect(loadSession(storage, clock)).toEqual({ countdown: null, until: false, stopwatch: null, routine: null, recents: [] });
+    expect(loadSession(storage, clock)).toEqual({ countdown: null, until: false, tag: null, stopwatch: null, routine: null, recents: [] });
     saveSession(storage, clock, { countdown: cd.create(MIN), stopwatch: sw.create() });
-    expect(storage.read(SESSION_KEY, SESSION_VERSION)).toEqual({ countdown: null, until: false, stopwatch: null, routine: null, recents: [] });
+    expect(storage.read(SESSION_KEY, SESSION_VERSION)).toEqual({ countdown: null, until: false, tag: null, stopwatch: null, routine: null, recents: [] });
     storage.write(SESSION_KEY, SESSION_VERSION, { countdown: cd.create(MIN), stopwatch: sw.create(), recents: 'x' });
-    expect(loadSession(storage, clock)).toEqual({ countdown: null, until: false, stopwatch: null, routine: null, recents: [] });
+    expect(loadSession(storage, clock)).toEqual({ countdown: null, until: false, tag: null, stopwatch: null, routine: null, recents: [] });
   });
 });
 
@@ -75,5 +75,22 @@ describe('routine in the session', () => {
     const back = loadSession(storage, clock).routine;
     expect(back.index).toBe(1);
     expect(back.cd.endAt - clock.now()).toBe(30_000);
+  });
+});
+
+describe('timer tag', () => {
+  it('is cleaned, and saved only with a countdown', async () => {
+    const { cleanTag } = await import('../src/core/tag.js');
+    expect(cleanTag({ pic: 'park' })).toEqual({ pic: 'park' });
+    expect(cleanTag({ pic: 'star', label: '  Piano practice for a very long time ' })).toEqual({ pic: 'star', label: 'Piano practice for a ver' });
+    expect(cleanTag({ pic: 'star', label: '   ' })).toEqual({ pic: 'star' });
+    expect([cleanTag(null), cleanTag('park'), cleanTag({ pic: '<b>' }), cleanTag({})]).toEqual([null, null, null, null]);
+    const storage = createStorage(undefined);
+    const clock = createFakeClock();
+    const countdown = cd.start(cd.create(MIN), clock);
+    saveSession(storage, clock, { countdown, tag: { pic: 'car' } });
+    expect(loadSession(storage, clock).tag).toEqual({ pic: 'car' });
+    saveSession(storage, clock, { countdown: null, tag: { pic: 'car' } });
+    expect(loadSession(storage, clock).tag).toBeNull();
   });
 });

@@ -206,6 +206,50 @@ describe('timer setup', () => {
     expect(text('.run__digits')).toBe('30');
   });
 
+  it('a picture or a typed name goes with the timer', async () => {
+    const flush = async () => { for (let i = 0; i < 3; i++) await Promise.resolve(); };
+    const all = (q) => Array.from(document.querySelectorAll(q));
+    const { router } = makeApp();
+    router.push('timer');
+    const btns = all('.tagbtn');
+    expect(btns.length).toBe(8); // none, six pictures, type
+    expect(btns[0].classList.contains('is-on')).toBe(true);
+    $('[data-col="s"]').focus();
+    router.dispatch('right'); // past the seconds: down to the pictures
+    expect(active()).toBe(btns[0]);
+    router.dispatch('up');
+    expect(active().getAttribute('data-col')).toBe('m');
+    btns[1].click(); // Park
+    expect(btns[1].classList.contains('is-on')).toBe(true);
+    expect(text('.tagrow__name')).toBe('· Park');
+    btns[7].click(); // type a name: keeps the picture
+    $('.text-field').value = '  Swings ';
+    all('.dialog__btn')[0].click();
+    await flush();
+    expect(text('.tagrow__name')).toBe('· Swings');
+    expect(btns[7].classList.contains('is-on')).toBe(true);
+    btns[7].click();
+    router.dispatch('back'); // cancelled: unchanged
+    await flush();
+    expect(text('.tagrow__name')).toBe('· Swings');
+    $('.pick').click();
+    expect(text('.run__tag .nn__name')).toBe('Swings');
+    expect($('.run__tag .pic')).not.toBeNull();
+    router.back();
+    router.push('timer');
+    all('.tagbtn')[7].click(); // nothing chosen: a star
+    $('.text-field').value = 'Piano';
+    all('.dialog__btn')[0].click();
+    await flush();
+    all('.tagbtn')[7].click();
+    all('.dialog__btn')[1].click(); // "No name": back to no picture
+    await flush();
+    expect(text('.tagrow__name')).toBe('');
+    expect(all('.tagbtn')[0].classList.contains('is-on')).toBe(true);
+    $('.start').click();
+    expect($('.run__tag')).toBeNull();
+  });
+
   it('remembers the last timer when that setting is on', () => {
     const on = makeApp({ session: { recents: [25 * MIN] } });
     on.router.push('timer');
@@ -356,11 +400,30 @@ describe('running timer', () => {
     vi.advanceTimersByTime(MIN);
     expect(ctx.audio.cues).toEqual(['warning']);
     vi.advanceTimersByTime(4 * MIN);
-    expect(ctx.audio.cues).toEqual(['warning', 'warning']);
+    expect(ctx.audio.cues).toEqual(['warning', 'warning1']); // the 1-minute one sounds different
+    expect(ctx.toast.show.mock.calls.map((c) => c[0])).toEqual(['5 min left', '1 min left']);
     vi.advanceTimersByTime(49_000);
     expect(ctx.audio.cues.filter((c) => c === 'tick').length).toBe(0); // 11 s left
     vi.advanceTimersByTime(11_000);
     expect(ctx.audio.cues.filter((c) => c === 'tick').length).toBe(10); // 10 … 1
+  });
+
+  it('a timer with a picture shows it while running and at Time\'s up, and resumes with it', () => {
+    const { router, ctx } = makeApp();
+    router.push('home');
+    router.push('run', { durationMs: 2000, tag: { pic: 'park' } });
+    expect(text('.run__tag .nn__name')).toBe('Park');
+    expect(ctx.session.tag).toEqual({ pic: 'park' });
+    vi.advanceTimersByTime(2000);
+    expect(text('.done__name')).toBe('Park');
+    expect($('.done__badge--pic .pic')).not.toBeNull();
+    router.dispatch('ok'); // silence
+    $('.done__again').click();
+    expect(text('.run__tag .nn__name')).toBe('Park'); // Again keeps it
+    router.back();
+    router.push('run', { state: cd.start(cd.create(MIN), ctx.clock), tag: { pic: 'nope!', label: 1 } });
+    expect($('.run__tag')).toBeNull(); // not a tag
+    expect(ctx.session.tag).toBeNull();
   });
 
   it('digits change colour together with the ring', () => {

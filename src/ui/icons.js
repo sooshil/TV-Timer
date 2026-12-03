@@ -18,6 +18,7 @@ const PATHS = {
   next: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
   plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
   keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+  none: '<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
   dial: '<path d="M7 9l5-5 5 5"/><path d="M7 15l5 5 5-5"/>',
 };
 

@@ -149,6 +149,9 @@ export function settingsScreen(ctx) {
   // Sound rows preview what they change.
   const unsubscribe = settings.subscribe((changes) => {
     if ('sound.alarm' in changes) ctx.audio.play(changes['sound.alarm']);
+    if ('sound.warnings' in changes && changes['sound.warnings'] !== 'off') {
+      ctx.audio.cue(changes['sound.warnings'] === '1' ? 'warning1' : 'warning');
+    }
     if ('sound.volume' in changes) {
       ctx.audio.setVolume(changes['sound.volume']);
       ctx.audio.cue('warning');
