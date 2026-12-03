@@ -176,7 +176,10 @@ export function settingsScreen(ctx) {
       rowEls.forEach((r) => r.update()); // e.g. back from the Quick picks editor
       header.start();
     },
-    onHide: header.stop,
+    onHide() {
+      header.stop();
+      if (ctx.audio.stopPreview) ctx.audio.stopPreview();
+    },
     destroy: unsubscribe,
     onAction(action) {
       if (!inRows) {

@@ -22,6 +22,7 @@ const LOOKAHEAD_S = 0.6; // schedule alarm repeats this far ahead…
 const POLL_MS = 200; // …checking this often
 const FADE_IN_S = 3;
 const FADE_OUT_S = 0.15;
+const PREVIEW_FADE_S = 0.06; // quick, so the next preview starts clean
 
 function defaultContext() {
   const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
@@ -61,6 +62,7 @@ export function createAudio(opts = {}) {
   let master = null;
   let level = 7;
   let alarm = null; // { gain, poll, autoStop, nextAt, sound }
+  let preview = null; // gain node of the Settings preview now sounding
 
   function ensure() {
     if (ctx === undefined) {
@@ -119,19 +121,32 @@ export function createAudio(opts = {}) {
     alarm.poll = setT(pump, POLL_MS);
   }
 
+  /** Fade a gain node to silence and unhook it (its sources die with it). */
+  function fadeOut(gain, seconds) {
+    const now = ctx.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+    setT(() => gain.disconnect(), seconds * 1000 + 50);
+  }
+
+  /** Silence the Settings preview, so only one plays at a time. */
+  function stopPreview() {
+    if (!preview) return;
+    const g = preview;
+    preview = null;
+    fadeOut(g, PREVIEW_FADE_S);
+  }
+
   function stopAlarm() {
     if (!alarm) return;
     const a = alarm;
     alarm = null;
     clearT(a.poll);
     if (a.autoStop !== null) clearT(a.autoStop);
-    const now = ctx.currentTime;
-    a.gain.gain.cancelScheduledValues(now);
-    a.gain.gain.setValueAtTime(Math.max(0.0001, a.gain.gain.value), now);
-    a.gain.gain.exponentialRampToValueAtTime(0.0001, now + FADE_OUT_S);
     // Notes already scheduled keep their oscillators until they end; cutting
     // the alarm's gain off from the master silences them.
-    setT(() => a.gain.disconnect(), FADE_OUT_S * 1000 + 50);
+    fadeOut(a.gain, FADE_OUT_S);
   }
 
   return {
@@ -150,10 +165,21 @@ export function createAudio(opts = {}) {
       if (master) master.gain.setValueAtTime(volumeToGain(v), ctx.currentTime);
     },
 
-    /** Play an alarm sound once (Settings preview). */
+    /**
+     * Play an alarm sound once (Settings preview). A new preview cuts off
+     * the one before, so scrolling through the list never stacks sounds.
+     */
     play(id) {
-      return playSound(ALARMS[id]);
+      const sound = ALARMS[id];
+      if (!sound || !ensure()) return false;
+      stopPreview();
+      preview = ctx.createGain();
+      preview.connect(master);
+      schedule(sound, preview, ctx.currentTime + 0.02);
+      return true;
     },
+
+    stopPreview,
 
     /** Play a short cue: 'warning' (5 min), 'warning1' (1 min), 'tick' or 'transition'. */
     cue(id) {

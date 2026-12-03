@@ -294,4 +294,22 @@ describe('recorded alarms', () => {
     expect(ctx.sources[0].buffer).toEqual({ decoded: 'bytes' });
     sent[1].onerror(); // a late error is harmless
   });
+
+  it('plays one Settings preview at a time', () => {
+    const ctx = fakeContext();
+    const timers = fakeTimers();
+    const audio = createAudio({ makeContext: () => ctx, loadSample: () => new Promise(() => {}), setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout });
+    // Preview voices are the gains wired straight into the master gain.
+    const voices = () => ctx.gains.filter((g) => g.connect.mock.calls.some((c) => c[0] === ctx.gains[0]));
+    audio.play('classic');
+    const first = voices()[0];
+    audio.play('gentle');
+    const second = voices()[1];
+    expect(second).not.toBe(first);
+    expect(first.gain.events[first.gain.events.length - 1][0]).toBe('ramp'); // fading out
+    expect(second.gain.events.length).toBe(0); // still playing
+    audio.stopPreview();
+    expect(second.gain.events[second.gain.events.length - 1][0]).toBe('ramp');
+    audio.stopPreview(); // nothing playing: harmless
+  });
 });
