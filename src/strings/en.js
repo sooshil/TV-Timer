@@ -93,6 +93,8 @@ export default {
   'stopwatch.worst': 'Slowest',
   'stopwatch.statBest': 'Fastest · Lap {n} · {time}',
   'stopwatch.statWorst': 'Slowest · Lap {n} · {time}',
+  'stopwatch.promptBefore': 'Press ',
+  'stopwatch.promptAfter': ' to record a lap',
   'stopwatch.noLaps': 'Press the green button while it runs to record a lap.',
   'stopwatch.showing': 'Laps {from}–{to} of {total} · ▲ ▼ for more',
   'hint.laps': 'Move through laps',

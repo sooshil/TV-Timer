@@ -955,15 +955,60 @@
 .sw__left {
   flex-grow: 1;
   min-width: 0;
+  height: var(--sw-laps-h); /* as tall as the laps card with five laps, so the
+                               fastest/slowest row lines up with its bottom */
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
+.sw__clock {
+  flex-grow: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+}
+
 .sw__stats {
-  margin-top: 40px;
   display: flex;
   justify-content: center;
+}
+
+.sw__prompt {
+  display: none;
+  margin: 0;
+  padding: 20px 40px;
+  border-radius: 28px;
+  background: var(--surface-2);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text-2);
+  align-items: center;
+}
+
+.sw__prompt .hint__dot {
+  width: 30px;
+  height: 30px;
+  margin: 0 12px;
+}
+
+/* No laps yet: the clock alone, centred, and the prompt under it. */
+.sw--solo .laps,
+.sw--solo .sw__stats {
+  display: none;
+}
+
+.sw--solo .sw__left {
+  height: auto;
+}
+
+.sw--solo .sw__clock {
+  flex-grow: 0;
+}
+
+.sw--solo .sw__prompt {
+  display: flex;
+  margin-top: 48px;
 }
 
 .sw-stat {
@@ -985,7 +1030,7 @@
 }
 
 .sw__digits {
-  align-self: stretch;
+  flex-grow: 1;
   min-width: 0;
   display: flex;
   align-items: baseline;
@@ -1008,7 +1053,12 @@
   color: var(--muted);
 }
 
+.sw {
+  --sw-laps-h: 696px; /* measured: header, five laps and the "Laps 7–3 of 7" line */
+}
+
 .laps {
+  min-height: var(--sw-laps-h);
   width: 600px;
   flex-shrink: 0;
   margin-left: 64px;

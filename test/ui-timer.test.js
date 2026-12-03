@@ -790,6 +790,24 @@ describe('stopwatch', () => {
     expect(lapRows()[0]).toBe('Lap 7Fastest0:01.0');
   });
 
+  it('the clock is alone and bigger until the first lap brings in the laps', async () => {
+    const { router } = open();
+    const sw = $('.sw');
+    expect(sw.classList.contains('sw--solo')).toBe(true);
+    expect(text('.sw__prompt')).toBe('Press  to record a lap');
+    expect(Array.from(document.querySelectorAll('.hint')).map((x) => x.style.display)).toContain('none'); // no "move through laps"
+    expect($('.sw__main').style.fontSize).toBe('390px');
+    router.dispatch('ok');
+    vi.advanceTimersByTime(1000);
+    router.dispatch('green');
+    expect(sw.classList.contains('sw--solo')).toBe(false);
+    expect($('.sw__main').style.fontSize).toBe('300px');
+    router.dispatch('red'); // reset: alone again
+    $('.dialog__btn--danger').click();
+    for (let i = 0; i < 3; i++) await Promise.resolve();
+    expect(sw.classList.contains('sw--solo')).toBe(true);
+  });
+
   it('stops at 99 laps with a note', () => {
     const laps = [];
     for (let i = 1; i <= 99; i++) laps.push(i * 1000);
@@ -840,7 +858,7 @@ describe('stopwatch', () => {
     router.back();
     router.push('stopwatch', { state: { status: 'running', elapsedMs: 3_600_000, startAt: Date.now(), startEpoch: Date.now(), laps: [] } });
     expect(text('.sw__main')).toBe('1:00:00');
-    expect($('.sw__main').style.fontSize).toBe('230px');
+    expect($('.sw__main').style.fontSize).toBe('299px'); // 230 with hours, ×1.3 with no laps
     vi.advanceTimersByTime(1000);
     expect(text('.sw__main')).toBe('1:00:01');
   });

@@ -1,6 +1,9 @@
 // Stopwatch (mockup "Stopwatch"): big M:SS.t digits on the left, laps on
 // the right (five at a time, newest first) with the fastest and slowest
 // marked, and spelled out under the digits too (easier to see across a room).
+// Until the first lap the clock has the screen to itself, centred, with a
+// "Press green to record a lap" card under it; the first lap brings in the
+// laps column (class sw--solo is the lap-less layout).
 //
 // Keys (REWRITE_PLAN §8):
 //   OK / Play-Pause   start or pause         Green       lap (while running)
@@ -24,6 +27,8 @@ import { createHeader, createHints } from './header.js';
 import { createScreenCare } from './screen-care.js';
 
 export const SHOWN_LAPS = 5;
+/** Digit scale while there are no laps and the clock is alone. */
+export const SOLO_SCALE = 1.3;
 
 /** Main digits shrink once hours appear. */
 export function stopwatchDigitSize(main) {
@@ -43,6 +48,7 @@ export function stopwatchScreen(ctx, params = {}) {
   let shownLaps = -1;
   let lapOffset = 0; // how many of the newest laps are scrolled past
   let lapSel = 0; // the highlighted lap, counted from the newest
+  let shownSize = 0;
 
   // ---------- DOM ----------
   const header = createHeader(ctx, { title: t('stopwatch.title'), big: true });
@@ -76,8 +82,14 @@ export function stopwatchScreen(ctx, params = {}) {
   const statWorst = h('span', { class: 'sw-stat sw-stat--worst' });
   const stats0 = h('div', { class: 'sw__stats digits' }, statBest, statWorst);
 
-  const stage = h('div', { class: 'sw__body' }, h('div', { class: 'sw__left' }, digits, stats0), laps);
-  const el = h('div', { class: 'sw', tabindex: '-1' }, header.el, stage, hints);
+  const lapPrompt = h('p', { class: 'sw__prompt' },
+    t('stopwatch.promptBefore'), h('span', { class: 'hint__dot hint__dot--green' }), t('stopwatch.promptAfter'));
+
+  const stage = h('div', { class: 'sw__body' },
+    h('div', { class: 'sw__left' }, h('div', { class: 'sw__clock' }, digits), lapPrompt, stats0),
+    laps);
+  const lapsHint = hints.children[2]; // "▲ ▼ Move through laps": only with laps
+  const el = h('div', { class: 'sw sw--solo', tabindex: '-1' }, header.el, stage, hints);
   const care = createScreenCare({ el, stage, hints, settings });
 
   // ---------- Rendering ----------
@@ -90,6 +102,8 @@ export function stopwatchScreen(ctx, params = {}) {
       lapSel = 0;
     }
     shownLaps = state.laps.length;
+    toggleClass(el, 'sw--solo', !state.laps.length);
+    lapsHint.style.display = state.laps.length ? '' : 'none';
     setText(lapCount, state.laps.length ? String(state.laps.length) : '');
     while (lapList.firstChild) lapList.removeChild(lapList.firstChild);
     const all = sw.lapTimes(state);
@@ -126,10 +140,13 @@ export function stopwatchScreen(ctx, params = {}) {
 
   function render() {
     const f = formatStopwatch(sw.elapsed(state, clock));
-    if (main.textContent !== f.main) {
-      setText(main, f.main);
-      main.style.fontSize = `${stopwatchDigitSize(f.main)}px`;
-      tenth.style.fontSize = `${stopwatchDigitSize(f.main) / 2}px`;
+    // Bigger while the clock has the screen to itself (no laps yet).
+    const size = Math.round(stopwatchDigitSize(f.main) * (state.laps.length ? 1 : SOLO_SCALE));
+    setText(main, f.main);
+    if (size !== shownSize) {
+      shownSize = size;
+      main.style.fontSize = `${size}px`;
+      tenth.style.fontSize = `${size / 2}px`;
     }
     if (tenths) setText(tenth, `.${f.tenths}`);
     setText(pill.lastChild, t(`stopwatch.${state.status === 'idle' ? 'ready' : state.status}`));
