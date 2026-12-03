@@ -10,7 +10,6 @@
 // { url, period }: a short CC0 recording in dist/sounds/ (credits in
 // src/assets/sounds/CREDITS.md). Its notes stay as the fallback, played
 // until the recording has loaded, or if this TV can't decode it.
-// 'fanfare' is still synthesised only.
 
 const n = (t, freq, dur, type = 'sine', gain = 1, attack = 0.01) => ({ t, freq, dur, type, gain, attack });
 
@@ -72,6 +71,7 @@ export const ALARMS = {
   },
   // "Ta-da!" for kids: a pick-up run into a held chord.
   fanfare: {
+    sample: { url: 'sounds/fanfare.m4a', period: 2.4 },
     period: 2.8,
     notes: [].concat(
       horn(0, G4, 0.16), horn(0.17, G4, 0.16), horn(0.34, G4, 0.16),

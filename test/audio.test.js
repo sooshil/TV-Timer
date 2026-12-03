@@ -236,7 +236,7 @@ describe('recorded alarms', () => {
   const flush = async () => { for (let i = 0; i < 4; i++) await Promise.resolve(); };
 
   it('classic and gentle have recordings that fit their loop', () => {
-    expect(SAMPLE_IDS).toEqual(['classic', 'gentle']);
+    expect(SAMPLE_IDS).toEqual(['classic', 'gentle', 'fanfare']);
     for (const id of SAMPLE_IDS) expect(ALARMS[id].sample.url).toBe(`sounds/${id}.m4a`);
   });
 
@@ -246,7 +246,7 @@ describe('recorded alarms', () => {
     const loadSample = vi.fn((c, url) => Promise.resolve({ url }));
     const audio = createAudio({ makeContext: () => ctx, loadSample, setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout });
     audio.play('classic'); // creates the context, starts loading
-    expect(loadSample.mock.calls.map((c) => c[1])).toEqual(['sounds/classic.m4a', 'sounds/gentle.m4a']);
+    expect(loadSample.mock.calls.map((c) => c[1])).toEqual(['sounds/classic.m4a', 'sounds/gentle.m4a', 'sounds/fanfare.m4a']);
     expect(ctx.sources.length).toBe(0);
     expect(ctx.oscillators.length).toBe(ALARMS.classic.notes.length);
     await flush();
@@ -282,7 +282,7 @@ describe('recorded alarms', () => {
     ctx.decodeAudioData = vi.fn((data, ok) => ok({ decoded: data }));
     const audio = createAudio({ makeContext: () => ctx });
     audio.play('chime');
-    expect(sent.map((x) => x.url)).toEqual(['sounds/classic.m4a', 'sounds/gentle.m4a']);
+    expect(sent.map((x) => x.url)).toEqual(['sounds/classic.m4a', 'sounds/gentle.m4a', 'sounds/fanfare.m4a']);
     Object.assign(sent[0], { status: 0, response: 'bytes' });
     sent[0].onload();
     Object.assign(sent[1], { status: 404, response: 'nope' });
