@@ -1,0 +1,100 @@
+@import "../styles/tokens.css";
+@import "../styles/base.css";
+
+body {
+  padding: var(--safe-y) var(--safe-x);
+  font-size: 24px;
+}
+
+.top h1 {
+  margin: 0;
+  font-size: 44px;
+  font-weight: 900;
+}
+
+.sub {
+  margin: 4px 0 18px;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.row__label {
+  width: 210px;
+  color: var(--text-2);
+  font-weight: 800;
+}
+
+.row button {
+  margin-right: 14px;
+  padding: 12px 22px;
+  border-radius: var(--radius-s);
+  background: var(--surface-2);
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.row button:focus {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 3px;
+}
+
+.row button.is-on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.panels {
+  display: flex;
+  margin-top: 16px;
+}
+
+.panel {
+  flex: 1 1 0;
+  margin-right: 16px;
+  padding: 16px 22px;
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  height: 470px;
+  overflow: hidden;
+}
+
+.panel:last-child {
+  margin-right: 0;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.log {
+  margin: 0;
+  padding-left: 30px;
+  font-family: monospace;
+  font-size: 21px;
+  line-height: 1.45;
+}
+
+.status {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-column-gap: 16px;
+  grid-row-gap: 8px;
+  margin: 0;
+  font-size: 22px;
+}
+
+.status dt {
+  color: var(--text-2);
+}
+
+.status dd {
+  margin: 0;
+  font-weight: 800;
+}

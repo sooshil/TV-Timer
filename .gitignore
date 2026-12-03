@@ -5,7 +5,7 @@ node_modules/
 dist/
 
 # Tizen build output
-Debug/
+/Debug/
 *.wgt
 .buildResult/
 .sign/
