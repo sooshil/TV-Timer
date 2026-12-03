@@ -759,15 +759,31 @@ describe('stopwatch', () => {
     expect($('.lap').classList.contains('is-new')).toBe(true);
     expect(ctx.session.stopwatch.laps.length).toBe(6);
     expect(text('.laps__more')).toBe('Laps 6–2 of 6 · ▲ ▼ for more');
-    // ▼ scrolls to older laps, ▲ back; it stops at the ends
+    // Fastest and slowest are also spelled out under the digits.
+    expect(text('.sw-stat--best')).toBe('Fastest · Lap 2 · 0:02.0');
+    expect(text('.sw-stat--worst')).toBe('Slowest · Lap 3 · 0:05.0');
+    // ▼ moves the highlight one lap at a time; the list scrolls only to keep it in view.
+    const sel = () => $('.lap.is-sel .lap__name').textContent;
+    expect(sel()).toBe('Lap 6');
     router.dispatch('down');
-    router.dispatch('down');
+    expect(sel()).toBe('Lap 5');
+    expect(lapRows()[0]).toBe('Lap 60:03.5'); // no scroll yet
+    for (let i = 0; i < 3; i++) router.dispatch('down');
+    expect(sel()).toBe('Lap 2Fastest');
+    router.dispatch('down'); // past the bottom row: scrolls by one
+    expect(sel()).toBe('Lap 1');
     expect(lapRows()[0]).toBe('Lap 5' + '0:04.5');
     expect(lapRows()[4]).toBe('Lap 1' + '0:03.0');
     expect(text('.laps__more')).toBe('Laps 5–1 of 6 · ▲ ▼ for more');
+    router.dispatch('down'); // the oldest: stays
+    expect(sel()).toBe('Lap 1');
+    for (let i = 0; i < 4; i++) router.dispatch('up');
+    expect(sel()).toBe('Lap 5');
+    expect(lapRows()[0]).toBe('Lap 5' + '0:04.5'); // still in view: no scroll
     router.dispatch('up');
-    router.dispatch('up');
+    expect(sel()).toBe('Lap 6');
     expect(lapRows()[0]).toBe('Lap 60:03.5');
+    router.dispatch('up'); // the newest: stays
     vi.advanceTimersByTime(1000);
     router.dispatch('down');
     router.dispatch('green'); // a new lap jumps back to the newest

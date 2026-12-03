@@ -1,9 +1,11 @@
 // Stopwatch (mockup "Stopwatch"): big M:SS.t digits on the left, laps on
-// the right (five at a time, newest first) with the fastest and slowest marked.
+// the right (five at a time, newest first) with the fastest and slowest
+// marked, and spelled out under the digits too (easier to see across a room).
 //
 // Keys (REWRITE_PLAN §8):
 //   OK / Play-Pause   start or pause         Green       lap (while running)
-//   ▲ ▼               scroll the laps (▼ older, ▲ newer); a new lap jumps back to the top
+//   ▲ ▼               move the highlight one lap (▼ older, ▲ newer); the list scrolls
+//                     to keep it in view, and a new lap jumps back to the top
 //   Back              leave; if it has time on it, "Reset the stopwatch?" first
 //   Stop / Red        "Reset the stopwatch?", then stay, ready to start again
 //
@@ -40,6 +42,7 @@ export function stopwatchScreen(ctx, params = {}) {
   let state = params.state || sw.create();
   let shownLaps = -1;
   let lapOffset = 0; // how many of the newest laps are scrolled past
+  let lapSel = 0; // the highlighted lap, counted from the newest
 
   // ---------- DOM ----------
   const header = createHeader(ctx, { title: t('stopwatch.title'), big: true });
@@ -68,7 +71,12 @@ export function stopwatchScreen(ctx, params = {}) {
   hints.classList.add('sw__hints');
   const okHint = hints.firstChild.lastChild; // the "Start"/"Pause" text node
 
-  const stage = h('div', { class: 'sw__body' }, digits, laps);
+  // Fastest and slowest, under the digits (two or more laps).
+  const statBest = h('span', { class: 'sw-stat sw-stat--best' });
+  const statWorst = h('span', { class: 'sw-stat sw-stat--worst' });
+  const stats0 = h('div', { class: 'sw__stats digits' }, statBest, statWorst);
+
+  const stage = h('div', { class: 'sw__body' }, h('div', { class: 'sw__left' }, digits, stats0), laps);
   const el = h('div', { class: 'sw', tabindex: '-1' }, header.el, stage, hints);
   const care = createScreenCare({ el, stage, hints, settings });
 
@@ -77,16 +85,22 @@ export function stopwatchScreen(ctx, params = {}) {
   function renderLaps(force) {
     if (state.laps.length === shownLaps && !force) return;
     const added = state.laps.length > shownLaps && shownLaps !== -1;
-    if (state.laps.length !== shownLaps) lapOffset = 0; // a new lap (or reset): back to the newest
+    if (state.laps.length !== shownLaps) {
+      lapOffset = 0; // a new lap (or reset): back to the newest
+      lapSel = 0;
+    }
     shownLaps = state.laps.length;
     setText(lapCount, state.laps.length ? String(state.laps.length) : '');
     while (lapList.firstChild) lapList.removeChild(lapList.firstChild);
     const all = sw.lapTimes(state);
     if (!all.length) {
       lapList.appendChild(h('li', { class: 'laps__empty' }, t('stopwatch.noLaps')));
+      setText(lapMore, '');
+      renderStats(null, all);
       return;
     }
     const stats = sw.lapStats(state);
+    renderStats(stats, all);
     const newest = all.slice().reverse();
     setText(lapMore, newest.length > SHOWN_LAPS
       ? t('stopwatch.showing', { from: newest[lapOffset].n, to: newest[Math.min(newest.length, lapOffset + SHOWN_LAPS) - 1].n, total: newest.length })
@@ -94,11 +108,20 @@ export function stopwatchScreen(ctx, params = {}) {
     newest.slice(lapOffset, lapOffset + SHOWN_LAPS).forEach((l, i) => {
       const kind = stats && l.n === stats.best ? 'best' : stats && l.n === stats.worst ? 'worst' : '';
       const latest = i === 0 && lapOffset === 0;
-      lapList.appendChild(h('li', { class: `lap${latest ? ' is-latest' : ''}${latest && added ? ' is-new' : ''}${kind ? ` lap--${kind}` : ''}` },
+      const sel = lapOffset + i === lapSel;
+      lapList.appendChild(h('li', { class: `lap${sel ? ' is-sel' : ''}${latest && added ? ' is-new' : ''}${kind ? ` lap--${kind}` : ''}` },
         h('span', { class: 'lap__name' }, t('stopwatch.lap', { n: l.n }),
           kind ? h('span', { class: 'lap__tag' }, t(`stopwatch.${kind}`)) : null),
         h('span', { class: 'lap__time' }, lapText(l.lapMs, tenths))));
     });
+  }
+
+  function renderStats(stats, all) {
+    stats0.style.visibility = stats ? '' : 'hidden';
+    if (!stats) return;
+    const ms = (n) => all.filter((l) => l.n === n)[0].lapMs;
+    setText(statBest, t('stopwatch.statBest', { n: stats.best, time: lapText(ms(stats.best), tenths) }));
+    setText(statWorst, t('stopwatch.statWorst', { n: stats.worst, time: lapText(ms(stats.worst), tenths) }));
   }
 
   function render() {
@@ -143,12 +166,13 @@ export function stopwatchScreen(ctx, params = {}) {
     ticker.kick();
   }
 
-  /** ▲▼: scroll the lap list by one. */
-  function scrollLaps(dir) {
-    const max = Math.max(0, state.laps.length - SHOWN_LAPS);
-    const next = Math.max(0, Math.min(max, lapOffset + dir));
-    if (next === lapOffset) return;
-    lapOffset = next;
+  /** ▲▼: move the highlight by one lap, scrolling to keep it in view. */
+  function moveLap(dir) {
+    const next = Math.max(0, Math.min(state.laps.length - 1, lapSel + dir));
+    if (next === lapSel || next < 0) return;
+    lapSel = next;
+    if (lapSel < lapOffset) lapOffset = lapSel;
+    if (lapSel >= lapOffset + SHOWN_LAPS) lapOffset = lapSel - SHOWN_LAPS + 1;
     renderLaps(true);
   }
 
@@ -230,7 +254,7 @@ export function stopwatchScreen(ctx, params = {}) {
           break;
         case 'down':
         case 'up':
-          scrollLaps(action === 'down' ? 1 : -1);
+          moveLap(action === 'down' ? 1 : -1);
           break;
         case 'back':
           if (state.status === 'idle') router.back();
