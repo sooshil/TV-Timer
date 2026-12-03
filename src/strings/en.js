@@ -112,7 +112,7 @@ export default {
   'sound.beeps': 'Beeps',
   'sound.marimba': 'Marimba',
   'sound.classic': 'Classic alarm',
-  'sound.gentle': 'Gentle wake',
+  'sound.gentle': 'Music box',
   'sound.fanfare': 'Fanfare',
   'cue.warning': 'Warning chime (5 min)',
   'cue.warning1': 'Warning chime (1 min)',

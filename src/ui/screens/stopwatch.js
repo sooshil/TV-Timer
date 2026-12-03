@@ -22,7 +22,7 @@ import * as sw from '../../core/stopwatch.js';
 import { createTicker } from '../../core/ticker.js';
 import { watchVisibility } from '../../platform/lifecycle.js';
 import { confirm } from '../components/dialog.js';
-import { h, setText, toggleClass } from '../dom.js';
+import { h, setDigits, setText, toggleClass } from '../dom.js';
 import { createHeader, createHints } from './header.js';
 import { createScreenCare } from './screen-care.js';
 
@@ -142,7 +142,7 @@ export function stopwatchScreen(ctx, params = {}) {
     const f = formatStopwatch(sw.elapsed(state, clock));
     // Bigger while the clock has the screen to itself (no laps yet).
     const size = Math.round(stopwatchDigitSize(f.main) * (state.laps.length ? 1 : SOLO_SCALE));
-    setText(main, f.main);
+    setDigits(main, f.main);
     if (size !== shownSize) {
       shownSize = size;
       main.style.fontSize = `${size}px`;

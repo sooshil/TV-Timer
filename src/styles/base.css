@@ -71,6 +71,12 @@ button {
   font-feature-settings: "tnum" 1;
 }
 
+/* Colons in big times (setDigits), lifted to the middle of the digits. */
+.colon {
+  position: relative;
+  top: calc(-1 * var(--colon-lift));
+}
+
 .focusable:focus {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: 6px;

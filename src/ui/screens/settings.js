@@ -40,7 +40,7 @@ export function settingsScreen(ctx) {
       const val = h('span', { class: 'row__val' });
       // Live previews: the accent's colour, the digits in the chosen font.
       const preview = row.key === 'display.accent' ? h('span', { class: 'swatch' })
-        : row.key === 'display.font' ? h('span', { class: 'font-sample digits' }, '12:30') : null;
+        : row.key === 'display.font' ? h('span', { class: 'font-sample digits' }, '12', h('span', { class: 'colon' }, ':'), '30') : null;
       value = h('span', { class: 'row__value' }, preview, left, val, right);
       const wrap = wraps(row);
       update = () => {

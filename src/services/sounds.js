@@ -36,9 +36,9 @@ function horn(at, f, dur, gain = 0.8) {
   return [n(at, f, dur, 'triangle', gain, 0.02), n(at, f * 2, dur * 0.8, 'sawtooth', gain * 0.12, 0.03)];
 }
 
-/** A soft pad note: sine plus a faint fifth above, slow attack. */
-function pad(at, f, dur, gain) {
-  return [n(at, f, dur, 'sine', gain, 0.35), n(at, f * 1.5, dur * 0.9, 'sine', gain * 0.25, 0.45)];
+/** A music-box tine: a pure tone with a faint bright overtone, quick decay. */
+function musicBoxNote(at, f) {
+  return [n(at, f, 1.2, 'sine', 0.8, 0.004), n(at, f * 4, 0.3, 'sine', 0.12, 0.002)];
 }
 
 /** An old twin-bell clock: two hammer hits, each a bright inharmonic clang. */
@@ -63,11 +63,14 @@ export const ALARMS = {
     period: 1.1,
     notes: [].concat(...[0, 0.07, 0.14, 0.21, 0.28, 0.35, 0.42, 0.49, 0.56].map((at, i) => clang(at, i % 2 ? 1180 : 1320))),
   },
-  // Wake gently: a rising major chord that swells, then a high sparkle.
+  // Wake gently: a music-box tune (the id stays 'gentle' so saved settings keep working).
   gentle: {
-    sample: { url: 'sounds/gentle.m4a', period: 6.0 },
-    period: 4.0,
-    notes: [].concat(pad(0, C5, 2.4, 0.6), pad(0.45, E5, 2.2, 0.45), pad(0.9, G5, 2.2, 0.4), [n(1.6, C6, 1.4, 'sine', 0.22, 0.08)]),
+    sample: { url: 'sounds/gentle.m4a', period: 5.4 },
+    period: 5.4,
+    notes: [C5, E5, G5, E5, F5, A5, G5, 0, E5, G5, F5, D5, C5]
+      .map((f, i) => f && musicBoxNote(i * 0.3, f))
+      .filter(Boolean)
+      .reduce((all, x) => all.concat(x), []),
   },
   // "Ta-da!" for kids: a pick-up run into a held chord.
   fanfare: {

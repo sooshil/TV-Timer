@@ -83,6 +83,8 @@
 :root {
   --font: "Nunito", "Samsung One", "Tizen Sans", sans-serif;
   --digits-font: var(--font);
+  /* How far to raise ':' in big times (measured: colon centre vs digit centre). */
+  --colon-lift: 0.1em;
   --radius-s: 14px;
   --radius-m: 28px;
   --radius-l: 36px;
@@ -99,6 +101,7 @@
 
 [data-font="digital"] {
   --digits-font: "JetBrains Mono", "Nunito", monospace;
+  --colon-lift: 0.09em;
 }
 
 /* Accent colours: <html data-accent="...">. The accent is also the ring's

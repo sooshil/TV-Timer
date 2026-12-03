@@ -31,7 +31,7 @@ import { watchVisibility } from '../../platform/lifecycle.js';
 import { confirm } from '../components/dialog.js';
 import { createConfetti } from '../components/confetti.js';
 import { createBar, createBlocks, createFrame, createPie, createRing } from '../components/progress.js';
-import { h, setText, toggleClass } from '../dom.js';
+import { h, setDigits, setText, toggleClass } from '../dom.js';
 import { icon } from '../icons.js';
 import { cleanTag } from '../../core/tag.js';
 import { picture, stepName } from '../pictures.js';
@@ -241,7 +241,7 @@ export function timerRunScreen(ctx, params) {
     const text = formatCountdown(rem, fmt);
     const final = state.status === 'running' && rem > 0 && rem <= FINAL_MS;
     const phase = settings.get('progress.colorPhases') ? cd.phase(state, clock, thresholds) : 'calm';
-    setText(digits, text);
+    setDigits(digits, text);
     digits.style.fontSize = `${digitSize(text, final)}px`;
     setText(ofTotal, until ? t('until.until', { time: targetText() }) : t('timer.of', { total: formatCountdown(state.totalMs, fmt) }));
     toggleClass(el, 'is-paused', state.status === 'paused');

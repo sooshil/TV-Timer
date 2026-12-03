@@ -50,6 +50,21 @@ export function setText(el, text) {
   if (el.textContent !== s) el.textContent = s;
 }
 
+/**
+ * Set a time like "1:05:00" with each colon in its own `.colon` span, so CSS
+ * can lift it: fonts draw ':' for lowercase text, which at clock sizes sits
+ * visibly below the middle of the digits.
+ */
+export function setDigits(el, text) {
+  const s = String(text);
+  if (el.textContent === s) return;
+  clear(el);
+  s.split(':').forEach((part, i) => {
+    if (i) el.appendChild(h('span', { class: 'colon' }, ':'));
+    if (part) el.appendChild(document.createTextNode(part));
+  });
+}
+
 /** Add or remove a class. */
 export function toggleClass(el, name, on) {
   if (on) el.classList.add(name);

@@ -6,7 +6,7 @@ import { createSettings } from '../src/services/settings.js';
 import { createStorage } from '../src/services/storage.js';
 import { confirm } from '../src/ui/components/dialog.js';
 import { createToaster } from '../src/ui/components/toast.js';
-import { clear, h, setText, svg, toggleClass } from '../src/ui/dom.js';
+import { clear, h, setDigits, setText, svg, toggleClass } from '../src/ui/dom.js';
 import { createFocus, pickNext } from '../src/ui/focus.js';
 import { icon, ICON_NAMES } from '../src/ui/icons.js';
 import { createRouter } from '../src/ui/router.js';
@@ -579,5 +579,19 @@ describe('small UI helpers', () => {
     expect(formatClock(new Date(2026, 0, 1, 0, 5), '12h')).toBe('12:05 AM');
     expect(formatClock(new Date(2026, 0, 1, 12, 0))).toBe('12:00 PM');
     expect(formatClock(new Date(2026, 0, 1, 23, 59), '24h')).toBe('23:59');
+  });
+});
+
+describe('setDigits', () => {
+  it('puts each colon in its own span and keeps the text', () => {
+    const el = h('span');
+    setDigits(el, '1:05:00');
+    expect(el.textContent).toBe('1:05:00');
+    expect(el.querySelectorAll('.colon').length).toBe(2);
+    const first = el.firstChild;
+    setDigits(el, '1:05:00'); // unchanged: nodes kept
+    expect(el.firstChild).toBe(first);
+    setDigits(el, '59');
+    expect(el.innerHTML).toBe('59');
   });
 });
