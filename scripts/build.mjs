@@ -102,6 +102,9 @@ async function build() {
   await copy(join(SRC, 'index.html'), 'index.html');
   for (const page of DEV_PAGES) await copy(join(SRC, `${page}/${page}.html`), `${page}.html`);
   await copy(join(SRC, 'assets/icon.png'), 'icon.png');
+  for (const f of await readdir(join(SRC, 'assets/sounds'))) {
+    if (f.endsWith('.m4a')) await copy(join(SRC, 'assets/sounds', f), `sounds/${f}`);
+  }
   for (const f of FONTS) await copy(f.from, f.to);
 
   // config.xml: sync the version from package.json; point at the spike if asked.

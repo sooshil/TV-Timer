@@ -6,11 +6,11 @@
 // from the sound's start, frequency in Hz, length in seconds (the envelope
 // decays to silence by then). Alarms loop every `period` seconds.
 //
-// The plan also wants 2–4 sampled sounds (classic alarm, gentle wake,
-// fanfare). Until CC0 recordings are chosen, 'classic', 'gentle' and
-// 'fanfare' are synthesised with the same ids (layered partials, so they
-// sound less like test tones), and swapping in a sample later needs no
-// settings migration.
+// Sampled sounds (REWRITE_PLAN §6): an alarm may also name a `sample`,
+// { url, period }: a short CC0 recording in dist/sounds/ (credits in
+// src/assets/sounds/CREDITS.md). Its notes stay as the fallback, played
+// until the recording has loaded, or if this TV can't decode it.
+// 'fanfare' is still synthesised only.
 
 const n = (t, freq, dur, type = 'sine', gain = 1, attack = 0.01) => ({ t, freq, dur, type, gain, attack });
 
@@ -60,11 +60,13 @@ export const ALARMS = {
   },
   // A wind-up clock's bells: a fast hammer run, then a breath.
   classic: {
+    sample: { url: 'sounds/classic.m4a', period: 3.3 },
     period: 1.1,
     notes: [].concat(...[0, 0.07, 0.14, 0.21, 0.28, 0.35, 0.42, 0.49, 0.56].map((at, i) => clang(at, i % 2 ? 1180 : 1320))),
   },
   // Wake gently: a rising major chord that swells, then a high sparkle.
   gentle: {
+    sample: { url: 'sounds/gentle.m4a', period: 6.0 },
     period: 4.0,
     notes: [].concat(pad(0, C5, 2.4, 0.6), pad(0.45, E5, 2.2, 0.45), pad(0.9, G5, 2.2, 0.4), [n(1.6, C6, 1.4, 'sine', 0.22, 0.08)]),
   },
@@ -89,6 +91,9 @@ export const CUES = {
 };
 
 export const ALARM_IDS = Object.keys(ALARMS);
+
+/** Alarm ids that use a recording. */
+export const SAMPLE_IDS = Object.keys(ALARMS).filter((id) => ALARMS[id].sample);
 
 /** Seconds from a sound's start until its last note has died away. */
 export function soundLength(sound) {

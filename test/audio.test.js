@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAudio } from '../src/services/audio.js';
-import { ALARM_IDS, ALARMS, CUES, scheduleNotes, soundLength, volumeToGain } from '../src/services/sounds.js';
+import { ALARM_IDS, ALARMS, CUES, SAMPLE_IDS, scheduleNotes, soundLength, volumeToGain } from '../src/services/sounds.js';
 import { SCHEMA } from '../src/services/settings.js';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -27,6 +27,12 @@ function fakeContext(state = 'running') {
       };
       ctx.oscillators.push(o);
       return o;
+    },
+    sources: [],
+    createBufferSource() {
+      const b = { buffer: null, connect: vi.fn(), start: vi.fn((t) => (b.startAt = t)) };
+      ctx.sources.push(b);
+      return b;
     },
     createGain() {
       const g = {
@@ -223,5 +229,69 @@ describe('audio service', () => {
     const audio = createAudio({ makeContext: () => ctx });
     expect(audio.play('chime')).toBe(true);
     await Promise.resolve();
+  });
+});
+
+describe('recorded alarms', () => {
+  const flush = async () => { for (let i = 0; i < 4; i++) await Promise.resolve(); };
+
+  it('classic and gentle have recordings that fit their loop', () => {
+    expect(SAMPLE_IDS).toEqual(['classic', 'gentle']);
+    for (const id of SAMPLE_IDS) expect(ALARMS[id].sample.url).toBe(`sounds/${id}.m4a`);
+  });
+
+  it('plays the generated notes until the recording loads, then the recording', async () => {
+    const ctx = fakeContext();
+    const timers = fakeTimers();
+    const loadSample = vi.fn((c, url) => Promise.resolve({ url }));
+    const audio = createAudio({ makeContext: () => ctx, loadSample, setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout });
+    audio.play('classic'); // creates the context, starts loading
+    expect(loadSample.mock.calls.map((c) => c[1])).toEqual(['sounds/classic.m4a', 'sounds/gentle.m4a']);
+    expect(ctx.sources.length).toBe(0);
+    expect(ctx.oscillators.length).toBe(ALARMS.classic.notes.length);
+    await flush();
+    audio.play('classic');
+    expect(ctx.sources.length).toBe(1);
+    expect(ctx.sources[0].buffer).toEqual({ url: 'sounds/classic.m4a' });
+    audio.startAlarm('gentle', { fadeIn: false, autoStopSec: 0 });
+    expect(ctx.sources.length).toBe(2);
+    ctx.currentTime = 5.5;
+    timers.run();
+    expect(ctx.sources[2].startAt).toBeCloseTo(0.02 + ALARMS.gentle.sample.period);
+    audio.stopAlarm();
+  });
+
+  it('keeps the generated version when a recording fails', async () => {
+    const ctx = fakeContext();
+    const audio = createAudio({ makeContext: () => ctx, loadSample: () => Promise.reject(new Error('no')) });
+    audio.play('gentle');
+    await flush();
+    audio.play('gentle');
+    expect(ctx.sources.length).toBe(0);
+    expect(ctx.oscillators.length).toBe(2 * ALARMS.gentle.notes.length);
+  });
+
+  it('loads over XHR and decodes, accepting file: status 0', async () => {
+    const sent = [];
+    class FakeXHR {
+      open(m, url) { this.url = url; }
+      send() { sent.push(this); }
+    }
+    vi.stubGlobal('XMLHttpRequest', FakeXHR);
+    const ctx = fakeContext();
+    ctx.decodeAudioData = vi.fn((data, ok) => ok({ decoded: data }));
+    const audio = createAudio({ makeContext: () => ctx });
+    audio.play('chime');
+    expect(sent.map((x) => x.url)).toEqual(['sounds/classic.m4a', 'sounds/gentle.m4a']);
+    Object.assign(sent[0], { status: 0, response: 'bytes' });
+    sent[0].onload();
+    Object.assign(sent[1], { status: 404, response: 'nope' });
+    sent[1].onload();
+    await flush();
+    audio.play('classic');
+    audio.play('gentle');
+    expect(ctx.sources.length).toBe(1);
+    expect(ctx.sources[0].buffer).toEqual({ decoded: 'bytes' });
+    sent[1].onerror(); // a late error is harmless
   });
 });

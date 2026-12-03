@@ -8,11 +8,15 @@
 //   audio.startAlarm('bell', { fadeIn: true, autoStopSec: 60, onAutoStop });
 //   audio.stopAlarm();                   // any key on the time's-up screen
 //
+// Alarms with a recording (sounds.js `sample`) load it when the context is
+// created and use it once decoded; until then, or if it fails, they play
+// their generated notes, so an alarm always sounds.
+//
 // The context is created on first use. On the Phase 0 TV it started without
 // a user gesture (44.1 kHz, ~50 ms latency); resume() covers browsers that
 // start it suspended. Without Web Audio every call is a silent no-op.
 
-import { ALARMS, CUES, scheduleNotes, volumeToGain } from './sounds.js';
+import { ALARMS, CUES, SAMPLE_IDS, scheduleNotes, volumeToGain } from './sounds.js';
 
 const LOOKAHEAD_S = 0.6; // schedule alarm repeats this far ahead…
 const POLL_MS = 200; // …checking this often
@@ -24,8 +28,32 @@ function defaultContext() {
   return Ctx ? new Ctx() : null;
 }
 
+/**
+ * Fetch and decode a recording. XHR rather than fetch(): it reads the app's
+ * own files on the TV (file: URLs report status 0). Callback-style decode
+ * for older Chromium.
+ */
+function defaultLoadSample(ctx, url) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('GET', url);
+    xhr.responseType = 'arraybuffer';
+    xhr.onload = () => {
+      if (!xhr.response || (xhr.status !== 200 && xhr.status !== 0)) {
+        reject(new Error(`sound ${url}: ${xhr.status}`));
+        return;
+      }
+      ctx.decodeAudioData(xhr.response, resolve, reject);
+    };
+    xhr.onerror = () => reject(new Error(`sound ${url}`));
+    xhr.send();
+  });
+}
+
 export function createAudio(opts = {}) {
   const makeContext = opts.makeContext || defaultContext;
+  const loadSample = opts.loadSample || defaultLoadSample;
+  const buffers = {}; // url → AudioBuffer once decoded
   const setT = opts.setTimeout || ((fn, ms) => setTimeout(fn, ms));
   const clearT = opts.clearTimeout || ((id) => clearTimeout(id));
 
@@ -45,6 +73,16 @@ export function createAudio(opts = {}) {
         master = ctx.createGain();
         master.gain.value = volumeToGain(level);
         master.connect(ctx.destination);
+        for (const id of SAMPLE_IDS) {
+          const { url } = ALARMS[id].sample;
+          let loading;
+          try {
+            loading = Promise.resolve(loadSample(ctx, url));
+          } catch (e) {
+            loading = Promise.reject(e);
+          }
+          loading.then((buf) => { if (buf) buffers[url] = buf; }).catch(() => {}); // keep the generated version
+        }
       }
     }
     if (ctx && ctx.state === 'suspended' && ctx.resume) {
@@ -53,17 +91,30 @@ export function createAudio(opts = {}) {
     return ctx;
   }
 
+  /** Play a sound once at `at` into `dest`; returns its loop period. */
+  function schedule(sound, dest, at) {
+    const buf = sound.sample && buffers[sound.sample.url];
+    if (buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(dest);
+      src.start(at);
+      return sound.sample.period;
+    }
+    scheduleNotes(ctx, dest, sound, at);
+    return sound.period;
+  }
+
   function playSound(sound) {
     if (!sound || !ensure()) return false;
-    scheduleNotes(ctx, master, sound, ctx.currentTime + 0.02);
+    schedule(sound, master, ctx.currentTime + 0.02);
     return true;
   }
 
   function pump() {
     if (!alarm) return;
     while (alarm.nextAt < ctx.currentTime + LOOKAHEAD_S) {
-      scheduleNotes(ctx, alarm.gain, alarm.sound, alarm.nextAt);
-      alarm.nextAt += alarm.sound.period;
+      alarm.nextAt += schedule(alarm.sound, alarm.gain, alarm.nextAt);
     }
     alarm.poll = setT(pump, POLL_MS);
   }
