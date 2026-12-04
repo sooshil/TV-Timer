@@ -9,7 +9,7 @@ It's built for three kinds of use:
 - **Everyday household timing.** Cooking, homework blocks, screen-time limits, bedtime.
 - **A public timer for groups.** Game nights and parties, readable from across the room.
 
-This is version 2, rewritten from scratch. `main` holds it and is the source of truth; new work goes on a branch off `main` and comes back through a pull request. The first version (a simple 42-button countdown, never published) survives only in git history, up to commit `37e4ee2`.
+This is version 2, rewritten from scratch. `main` holds it and is the source of truth; new work goes on a branch off `main` and comes back through a pull request, and each store version is prepared on a `release/X.Y` branch (see [docs/RELEASING.md](docs/RELEASING.md)). The first version (a simple 42-button countdown, never published) survives only in git history, up to commit `37e4ee2`.
 
 **Contents:** [Features](#features) · [Remote control](#remote-control) · [Settings](#settings) · [Privacy](#privacy) · [Development](#development) · [Credits](#credits)
 
@@ -237,6 +237,7 @@ dist/               build output (gitignored), which is what gets packaged
 
 ### Docs
 
+- **Branches, versions and releases** (where changes go, how a version reaches the store): [docs/RELEASING.md](docs/RELEASING.md)
 - Plan, decisions and roadmap: [docs/REWRITE_PLAN.md](docs/REWRITE_PLAN.md)
 - Phase 0 platform check on a real TV: [docs/PHASE0_PLATFORM_CHECK.md](docs/PHASE0_PLATFORM_CHECK.md)
 
