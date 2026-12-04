@@ -19,6 +19,12 @@
 // already past it and waits a whole second, so "52" never appears. The TV
 // showed exactly that every half-minute or so. Waking a few ms after each
 // boundary keeps both reads on the same side of it; 15 ms late is invisible.
+//
+// The 15 ms never adds up. Each sleep is worked out afresh from the fixed
+// deadline (endAt) and the clock, not from the previous sleep, so every
+// second lands about 15 ms after its true boundary, whether it's the 5th
+// second or the 5000th. The timer ends 15 ms after its deadline, never
+// before (test/ticker.test.js: "the slack never adds up").
 export const SLACK_MS = 15;
 
 const defaults = {

@@ -1,5 +1,16 @@
-// Strings. English only for launch (REWRITE_PLAN §11 #4); this scaffold makes
-// adding a language a matter of adding a table to TABLES.
+// Strings. English only for launch (REWRITE_PLAN §11 #4). The code is ready
+// for more languages, but a language is more than its code. To add one, e.g.
+// Nepali ("ne"):
+//   1. Translate: src/strings/ne.js with the same keys as en.js.
+//   2. Register it: import it here and add it to TABLES.
+//   3. Offer it: add 'ne' to 'general.language' in services/settings.js and a
+//      'set.general.language.ne' label in every table.
+//   4. Fonts: the bundled fonts are Latin-only subsets, so a script such as
+//      Devanagari needs a font that has it (the timer digits can stay Latin).
+//   5. Grammar: plurals and word order are written into some strings and
+//      core/format.js; check those read naturally.
+// Any key a translation lacks falls back to English, so a partial table
+// still works.
 //
 //   const t = createI18n('en').t;
 //   t('timer.endedAgo', { ago: '3 min' })  // "Time's up — ended 3 min ago"

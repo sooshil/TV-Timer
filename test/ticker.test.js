@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFakeClock } from '../src/core/clock.js';
 import * as cd from '../src/core/countdown.js';
 import { formatCountdown } from '../src/core/format.js';
-import { createTicker } from '../src/core/ticker.js';
+import { createTicker, SLACK_MS } from '../src/core/ticker.js';
 
 // A tiny fake event loop: timeouts fire in time order, frames run right after.
 function fakeEnv(clock) {
@@ -187,4 +187,32 @@ describe('ticker', () => {
     if (!hadRaf) delete g.requestAnimationFrame;
     expect(ticks).toBe(2);
   });
+
+  it('the slack never adds up: an hour-long timer is 15 ms late at every second, and at the end', () => {
+    const clock = createFakeClock();
+    const loop = fakeEnv(clock);
+    const start = clock.now();
+    let s = cd.start(cd.create(3_600_000), clock);
+    const late = []; // how far past each whole second each render landed
+    const t = createTicker({
+      env: loop.env,
+      nextDelay: () => cd.nextChangeIn(s, clock),
+      onTick: () => {
+        if (s.status === 'finished') return; // after the end it counts overtime; not measured here
+        s = cd.update(s, clock);
+        late.push((clock.now() - start) % 1000);
+        if (s.status === 'finished') end = clock.now();
+      },
+    });
+    let end = null;
+    t.start();
+    loop.runUntil(start + 3_600_000 + 500);
+    t.stop();
+    expect(late.length).toBe(3601); // the first render, then one per second
+    expect(Math.max(...late.slice(1))).toBe(SLACK_MS);
+    expect(Math.min(...late.slice(1))).toBe(SLACK_MS);
+    expect(s.status).toBe('finished');
+    expect(end - start).toBe(3_600_000 + SLACK_MS); // ends 15 ms after the deadline, never before
+  });
 });
+
