@@ -21,5 +21,5 @@
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>
     <icon src="icon.png"/>
-    <name>Timer</name>
+    <name>TV Timer</name>
 </widget>

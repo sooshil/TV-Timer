@@ -664,6 +664,15 @@
 .pie__track { fill: var(--surface); }
 .pie__hub { fill: var(--bg); }
 .pie__fill { stroke: var(--phase-calm); }
+/* Phase colours, more specific than the base rules above and below: those
+   come later in this file, so the plain .phase-* rules would lose to them
+   and the Pie and Frame would stay calm-coloured to the end. */
+.pie__fill.phase-close,
+.frame__fill.phase-close { stroke: var(--phase-close); }
+.pie__fill.phase-almost,
+.pie__fill.phase-done,
+.frame__fill.phase-almost,
+.frame__fill.phase-done { stroke: var(--phase-done); }
 
 .run.is-paused .pie__fill {
   stroke-opacity: 0.3;

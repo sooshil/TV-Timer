@@ -471,7 +471,7 @@ describe('settings screen', () => {
     expect(rows()[2].textContent).toContain('Version 9.9.9');
     router.dispatch('ok'); // opens About
     expect(router.current).toBe('about');
-    expect(document.querySelector('.about__lead').textContent).toBe('Timer, version 9.9.9');
+    expect(document.querySelector('.about__lead').textContent).toBe('TV Timer, version 9.9.9');
     router.dispatch('back');
     expect(router.current).toBe('settings');
   });

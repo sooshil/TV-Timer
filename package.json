@@ -16,6 +16,7 @@
     "lint": "eslint . && node scripts/check-css.mjs",
     "check": "npm run lint && npm test && npm run build",
     "icon": "node scripts/make-icon.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "package": "sh scripts/package.sh"
   },
   "engines": {

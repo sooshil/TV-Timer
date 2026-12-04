@@ -28,17 +28,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // keys pressed after launch · wait: ms before the picture.
 
 const running = (totalMs, leftMs, now) => ({ status: 'running', durationMs: totalMs, totalMs, endAtEpoch: now + leftMs });
-const recents = [5 * MIN, 10 * MIN, 25 * MIN];
+const recents = [{ ms: 15 * MIN, tag: { pic: 'park' } }, 5 * MIN, { ms: 25 * MIN, tag: { pic: 'homework' } }, 10 * MIN];
+const homework = { id: null, name: 'Homework blocks', steps: [{ pic: 'homework', ms: 25 * MIN }, { pic: 'break', ms: 5 * MIN }], repeat: 3, advance: 'auto', chime: true };
+const laps = [98_200, 200_100, 304_200, 416_900, 511_900, 613_800, 712_000];
 
+// Numbered in the order the README shows them; the store uses a few of them.
 const SCENES = [
-  { name: '1-home', session: () => ({ recents }), wait: 800 },
-  { name: '2-ring', settings: { 'display.clock': '12h' }, session: (now) => ({ countdown: running(20 * MIN, 12 * MIN + 34_400, now), recents }), wait: 1200 },
-  { name: '3-pie', settings: { 'progress.style': 'pie' }, session: (now) => ({ countdown: running(10 * MIN, 2 * MIN + 10_400, now), recents }), wait: 1200 },
-  { name: '4-stopwatch', session: (now) => ({ stopwatch: { status: 'running', elapsedMs: 12 * MIN + 34_500, laps: [98_200, 200_100, 304_200, 416_900, 511_900, 613_800, 712_000], anchorEpoch: now }, recents }), wait: 1200 },
-  { name: '5-blocks', settings: { 'progress.style': 'blocks' }, session: (now) => ({ countdown: running(5 * MIN, 2 * MIN + 40_400, now), recents }), wait: 1200 },
-  { name: '6-frame', settings: { 'progress.style': 'frame' }, session: (now) => ({ countdown: running(MIN, 8400, now), recents }), wait: 1200 },
-  { name: '7-times-up', settings: { 'motion.level': 'full' }, session: (now) => ({ countdown: running(10 * MIN, -2000, now), recents }), wait: 2200 },
-  { name: '8-settings', session: () => ({ recents }), keys: ['blue', 'down', 'right'], wait: 800 },
+  { name: '01-home', session: () => ({ recents }), wait: 800 },
+  { name: '02-set-a-timer', session: () => ({ recents }), keys: ['ok'], wait: 800 },
+  { name: '03-ring', settings: { 'display.clock': '12h' }, session: (now) => ({ countdown: running(20 * MIN, 12 * MIN + 34_400, now), tag: { pic: 'park' }, recents }), wait: 1200 },
+  { name: '04-pie', settings: { 'progress.style': 'pie' }, session: (now) => ({ countdown: running(10 * MIN, 2 * MIN + 10_400, now), recents }), wait: 1200 },
+  { name: '05-blocks', settings: { 'progress.style': 'blocks' }, session: (now) => ({ countdown: running(5 * MIN, 2 * MIN + 40_400, now), recents }), wait: 1200 },
+  { name: '06-frame', settings: { 'progress.style': 'frame' }, session: (now) => ({ countdown: running(MIN, 8400, now), recents }), wait: 1200 },
+  { name: '07-bar', settings: { 'progress.style': 'bar' }, session: (now) => ({ countdown: running(45 * MIN, 31 * MIN + 8400, now), recents }), wait: 1200 },
+  { name: '08-times-up', settings: { 'motion.level': 'full' }, session: (now) => ({ countdown: running(10 * MIN, -2000, now), recents }), wait: 2200 },
+  { name: '09-stopwatch', session: (now) => ({ stopwatch: { status: 'running', elapsedMs: 12 * MIN + 34_500, laps, anchorEpoch: now }, recents }), wait: 1200 },
+  { name: '10-routines', session: () => ({ recents }), keys: ['right', 'right', 'right', 'ok'], wait: 800 },
+  { name: '11-routine-running', session: (now) => ({ routine: { routine: homework, index: 2, waiting: false, cd: running(25 * MIN, 17 * MIN + 42_400, now) }, recents }), wait: 1200 },
+  { name: '12-until-setup', settings: { 'display.clock': '12h' }, session: () => ({ recents }), keys: ['right', 'right', 'ok'], wait: 800 },
+  { name: '13-until-running', settings: { 'display.clock': '12h' }, session: (now) => ({ countdown: running(60 * MIN, 47 * MIN + 12_400, now), until: true, recents }), wait: 1200 },
+  { name: '14-settings', session: () => ({ recents }), keys: ['blue', 'down', 'right'], wait: 800 },
 ];
 
 const KEYS = {
@@ -53,6 +62,13 @@ function serveDist() {
   return new Promise((resolve) => {
     const server = createServer(async (req, res) => {
       const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      if (path === '/blank') {
+        // A real page on the app's origin (a bare 404 becomes Chrome's own error page,
+        // on another origin, and the storage seeded there never reaches the app).
+        res.writeHead(200, { 'content-type': 'text/html' });
+        res.end('<!doctype html><title>blank</title>');
+        return;
+      }
       try {
         const body = await readFile(join(DIST, path === '/' ? 'index.html' : path));
         res.writeHead(200, { 'content-type': TYPES[extname(path)] || 'text/html' });
@@ -151,6 +167,12 @@ const { proc, profile, page } = await launchChrome();
 try {
   await page.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
   await page.send('Page.enable');
+  // Show a late afternoon whenever this runs (wall clocks, Until's "4:30 PM"):
+  // pick the fixed-offset zone where it's about 4 PM now. Etc/GMT-N means UTC+N.
+  let offset = (16 - new Date().getUTCHours() + 24) % 24;
+  if (offset > 14) offset -= 24;
+  const zone = offset === 0 ? 'Etc/GMT' : `Etc/GMT${offset > 0 ? '-' : '+'}${Math.abs(offset)}`;
+  await page.send('Emulation.setTimezoneOverride', { timezoneId: zone });
   for (const scene of SCENES) {
     // Leave the app first (it saves its session on the way out), then seed storage.
     await go(page, `${origin}/blank`);

@@ -22,8 +22,10 @@ const DEV = args.has('--dev');
 const SPIKE = args.has('--spike');
 const DEBUG = args.has('--debug');
 const START_PAGE = SPIKE ? 'spike.html' : DEBUG ? 'debug.html' : 'index.html';
-// Dev-only pages: always built, launched only with their flag, and left out of the size budget.
-const DEV_PAGES = ['spike', 'debug'];
+// Dev-only pages (platform spike, debug screen): built only for --dev, --spike
+// and --debug, so the plain production build (what goes to the store) holds
+// just the app. Left out of the size budget.
+const DEV_PAGES = DEV || SPIKE || DEBUG ? ['spike', 'debug'] : [];
 const SERVE = args.has('--serve');
 const TARGET = 'chrome63'; // Tizen 5.0 (2019 TVs) — see docs/REWRITE_PLAN.md §3
 
@@ -77,7 +79,7 @@ async function build() {
   const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
 
   await esbuild.build({
-    entryPoints: { app: join(SRC, 'app.js'), spike: join(SRC, 'spike/spike.js'), debug: join(SRC, 'debug/debug.js') },
+    entryPoints: Object.assign({ app: join(SRC, 'app.js') }, ...DEV_PAGES.map((p) => ({ [p]: join(SRC, `${p}/${p}.js`) }))),
     bundle: true,
     format: 'iife',
     target: TARGET,
@@ -90,7 +92,7 @@ async function build() {
   });
 
   await esbuild.build({
-    entryPoints: { app: join(SRC, 'styles/app.css'), spike: join(SRC, 'spike/spike.css'), debug: join(SRC, 'debug/debug.css') },
+    entryPoints: Object.assign({ app: join(SRC, 'styles/app.css') }, ...DEV_PAGES.map((p) => ({ [p]: join(SRC, `${p}/${p}.css`) }))),
     bundle: true,
     target: TARGET,
     minify: !DEV,
