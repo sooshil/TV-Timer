@@ -96,8 +96,8 @@ describe('clock picker', () => {
     expect(toH24(12, false)).toBe(0);
     expect(toH24(12, true)).toBe(12);
     expect(toH24(4, true)).toBe(16);
-    expect([stepMinute(32, 1), stepMinute(35, 1), stepMinute(55, 1), stepMinute(32, -1), stepMinute(30, -1), stepMinute(0, -1)])
-      .toEqual([35, 40, 0, 30, 25, 55]);
+    expect([stepMinute(32, 1), stepMinute(35, 1), stepMinute(59, 1), stepMinute(32, -1), stepMinute(30, -1), stepMinute(0, -1)])
+      .toEqual([33, 36, 0, 31, 29, 59]); // one minute at a time, wrapping
   });
 
   it('12-hour: ▲▼, AM/PM and typing', () => {
@@ -110,7 +110,7 @@ describe('clock picker', () => {
     p.handle('up', hc);
     expect(p.value).toEqual({ h: 17, m: 30 });
     p.handle('down', mc);
-    expect(p.value.m).toBe(25);
+    expect(p.value.m).toBe(29);
     p.handle('up', ap);
     expect(p.value.h).toBe(5);
     expect(cur(ap)).toBe('AM');
@@ -191,6 +191,8 @@ describe('until screens', () => {
     expect(text('.until .start')).toBe('Start · until 4:15 PM');
     mc.focus();
     router.dispatch('up');
+    expect(text('.until__note')).toBe('in 16 min'); // 4:16 PM: any minute, not just fives
+    for (let i = 0; i < 4; i++) router.dispatch('up');
     expect(text('.until__note')).toBe('in 20 min');
     hc.focus();
     router.dispatch('down'); // 3:20 PM: already passed

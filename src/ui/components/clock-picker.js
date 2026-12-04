@@ -1,6 +1,6 @@
 // Clock-time picker for Until: hour : minute (: AM/PM in 12-hour mode),
 // built like the timer's wheel and styled with the same classes.
-//   ▲ ▼   hour ±1 · minute to the next / previous 5 · AM ⇄ PM
+//   ▲ ▼   hour ±1 · minute ±1 (wrapping; hold to run) · AM ⇄ PM
 //   0–9   type the hour or minute ("4" "5" → 45)
 // value is { h: 0–23, m: 0–59 } whichever way it's shown.
 
@@ -20,10 +20,9 @@ export function toH24(h12, pm) {
   return (h12 % 12) + (pm ? 12 : 0);
 }
 
-/** Next (dir 1) or previous (−1) multiple of five minutes, wrapping. */
+/** The next (dir 1) or previous (−1) minute, wrapping 59 ⇄ 00. Any minute can be picked. */
 export function stepMinute(m, dir) {
-  if (dir > 0) return (Math.floor(m / 5) * 5 + 5) % 60;
-  return m % 5 ? Math.floor(m / 5) * 5 : (m + 55) % 60;
+  return (m + (dir > 0 ? 1 : 59)) % 60;
 }
 
 export function createClockPicker({ t, value, twelve, onChange, now = () => Date.now() }) {
