@@ -75,7 +75,7 @@ timer, countdown, stopwatch, kids timer, routine, visual timer, kitchen timer, h
 | Country | **Public Sellers can release only in the US.** Other countries need Samsung partner status. Decide before submitting. |
 | Billing | Free |
 | App feature info | Not applicable. **Check:** Samsung says Caption or TTS is required for FCC-regulated model groups (US). TV Timer has no speech or video. See what Seller Office says when you pick US model groups. |
-| Verification info | The App UI Description file ([APP_UI_DESCRIPTION.md](APP_UI_DESCRIPTION.md), to be turned into the .pptx Samsung asks for). No test accounts, no vouchers, no Geo IP block. |
+| Verification info | The App UI Description file: upload [APP_UI_DESCRIPTION.pptx](APP_UI_DESCRIPTION.pptx). No test accounts, no vouchers, no Geo IP block. |
 
 ## Images
 
