@@ -313,7 +313,7 @@ The mockups added two things that aren't reflected in the table below:
 | **7. Routines** | Routines list + ready-made, builder, step picture/time, Now / Next, waiting between steps, repeats. | Done 2026-12-02. |
 | **8. Until** | Count down to a clock time ("park at 4:30 PM"), wall-clock based, re-syncs on resume. | Done 2026-12-02. |
 | **9. Labels & polish** | Label + picture for single timers, warning chimes polish, sampled CC0 sounds. (English only.) | Every planned feature tested on the TV at home. |
-| **10. Store prep** | Done already: app name, icon, screenshots, README. Still to do: store background image, description, privacy policy ("no data collected"), cert checklist, testing on 2+ TV model years, Samsung signing certificate check. | `.wgt` submitted to Seller Office. |
+| **10. Store prep** | On `release/1.0`. Done: app name, icon, screenshots, README, store artwork (logo, icon background, detail background), listing text, privacy policy, release checklist, tester guide content (all in `store/`). Still to do: the tester guide as .pptx, Seller Office account and country decision (Public Sellers: US only), the signed package, a second TV model year, submission. Track it in `store/CHECKLIST.md`. | `.wgt` submitted to Seller Office. |
 
 ### Performance budget (checked in phases 4 and 6)
 

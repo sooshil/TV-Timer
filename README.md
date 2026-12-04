@@ -200,7 +200,7 @@ TV Timer collects nothing. It has no accounts, no analytics and no network acces
 | `npm run lint` | ESLint plus the Chromium 63 CSS compatibility check. |
 | `npm run check` | Lint, test and build: run this before committing. |
 | `npm run package` | Build and package a signed `.wgt` with the Tizen CLI. Set `TIZEN_CLI` if it isn't on PATH, and optionally `TIZEN_PROFILE`. |
-| `npm run icon` | Regenerate the app icon (`src/assets/icon.png`, 512 × 423). |
+| `npm run icon` | Regenerate the app icon (`src/assets/icon.png`, 512 × 423) and the store artwork in `store/` (logo, icon background, detail-page background). |
 | `npm run screenshots` | Regenerate the screenshots in `store/screenshots/` (1920 × 1080 JPG) in headless Chrome. |
 
 ### Running on a TV
@@ -229,7 +229,8 @@ src/
   styles/           design tokens (4 themes, 6 accents), components, screens, motion
   assets/           app icon and the recorded alarm sounds (fonts come from @fontsource at build time)
   spike/, debug/    Phase 0 platform check and Phase 2 debug pages (dev builds only)
-store/screenshots/  screenshots for this README and the store listing
+store/              Seller Office material: listing, privacy policy, release checklist,
+                    tester guide, artwork, and screenshots (also used by this README)
 test/               Vitest tests
 docs/               plan and platform notes
 dist/               build output (gitignored), which is what gets packaged
