@@ -1,0 +1,102 @@
+/* Motion (REWRITE_PLAN §5): one switch, <html data-motion="off|subtle|full">.
+   With "off" nothing here applies, so no JS branches are needed. Only
+   transform and opacity are animated (GPU-cheap on the TV). */
+
+[data-motion="subtle"] .focusable,
+[data-motion="full"] .focusable {
+  transition: transform 120ms ease-out;
+}
+
+/* Focus grows the element slightly (skipped when motion is off). */
+[data-motion="subtle"] .focusable:focus,
+[data-motion="full"] .focusable:focus {
+  transform: scale(1.04);
+}
+
+[data-motion="subtle"] .toast,
+[data-motion="full"] .toast {
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+
+[data-motion="subtle"] .switch__knob,
+[data-motion="full"] .switch__knob {
+  transition: left 140ms ease-out;
+}
+
+@keyframes screen-in-subtle {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes screen-in-full {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+[data-motion="subtle"] .screen { animation: screen-in-subtle 160ms ease-out; }
+[data-motion="full"] .screen { animation: screen-in-full 240ms ease-out; }
+[data-motion="subtle"] .dialog,
+[data-motion="full"] .dialog { animation: dialog-in 160ms ease-out; }
+
+/* Running timer: hints fade, final-seconds pulse, confetti pop. */
+[data-motion="subtle"] .run__hints,
+[data-motion="full"] .run__hints,
+[data-motion="subtle"] .sw__hints,
+[data-motion="full"] .sw__hints {
+  transition: opacity 600ms ease-out;
+}
+
+@keyframes final-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+[data-motion="full"] .run.is-final .run__digits {
+  animation: final-pulse 1s ease-in-out infinite;
+}
+
+/* Blocks go out with a shrink and fade. */
+[data-motion="subtle"] .block__fill,
+[data-motion="full"] .block__fill {
+  transition: opacity 500ms ease-out, transform 500ms ease-out;
+}
+
+/* Time's up: the badge pops in (the confetti is animated from JS). */
+@keyframes badge-pop {
+  0% { opacity: 0; transform: scale(0.5); }
+  60% { opacity: 1; transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+[data-motion="subtle"] .run.is-done .done__badge { animation: fade-in 400ms ease-out; }
+[data-motion="full"] .run.is-done .done__badge { animation: badge-pop 700ms ease-out; }
+
+/* Stopwatch: a new lap flashes in. */
+@keyframes lap-in {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+[data-motion="subtle"] .lap.is-new,
+[data-motion="full"] .lap.is-new {
+  animation: lap-in 300ms ease-out;
+}
+
+/* Burn-in protection: the picture glides to its new spot (every 30 min). */
+[data-motion="subtle"] .run__stage,
+[data-motion="full"] .run__stage,
+[data-motion="subtle"] .sw__body,
+[data-motion="full"] .sw__body {
+  transition: transform 4s ease-in-out;
+}

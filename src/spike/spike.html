@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1920">
+    <title>Timer — platform check</title>
+    <link rel="stylesheet" href="spike.css">
+    <!-- Samsung product APIs (screensaver, model info). Resolved by the TV; 404s harmlessly in a desktop browser. -->
+    <script src="$WEBAPIS/webapis/webapis.js" onerror="window.__webapisLoadError = true"></script>
+</head>
+<body>
+    <header class="top">
+        <h1>Platform check</h1>
+        <p class="sub">Phase 0 spike — run on the emulator and a real TV, then copy the results into docs/PHASE0_PLATFORM_CHECK.md · ◀ ▶ choose · OK press · ▲ ▼ scroll</p>
+    </header>
+    <div class="actions" id="actions"></div>
+    <p class="status info" id="status">Button results show here.</p>
+    <main class="grid" id="results"></main>
+    <section class="keys">
+        <h2>Last keys pressed</h2>
+        <ol id="keylog" class="keylog"></ol>
+    </section>
+    <pre id="json" class="json"></pre>
+    <script src="spike.js"></script>
+</body>
+</html>

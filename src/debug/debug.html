@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1920">
+    <title>Timer — debug</title>
+    <link rel="stylesheet" href="debug.css">
+    <!-- Samsung product APIs (screensaver). Resolved by the TV; 404s harmlessly in a desktop browser. -->
+    <script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body>
+    <header class="top">
+        <h1>Debug — Phase 2 services</h1>
+        <p class="sub">Arrows move · OK presses · Back exits · every other key shows up under "Key actions"</p>
+    </header>
+    <main id="rows" class="rows"></main>
+    <section class="panels">
+        <div class="panel">
+            <h2>Key actions</h2>
+            <ol id="keys" class="log"></ol>
+        </div>
+        <div class="panel">
+            <h2>Status</h2>
+            <dl id="status" class="status"></dl>
+        </div>
+        <div class="panel">
+            <h2>Lifecycle</h2>
+            <ol id="life" class="log"></ol>
+        </div>
+    </section>
+    <script src="debug.js"></script>
+</body>
+</html>

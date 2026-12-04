@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Copied into dist/ by scripts/build.mjs, which also syncs `version` from package.json. -->
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
-    id="http://sukajee.com/tvcountdown"
-    version="1.0.0"
-    viewmodes="fullscreen">
+        id="http://sukajee.com/tvtimer"
+        version="2.0.0"
+        viewmodes="fullscreen">
     <tizen:profile name="tv"/>
 
-    <tizen:application id="sukajee123.timer" package="sukajee123" required_version="2.3"/>
-    <tizen:privilege name="http://tizen.org/privilege/mediastorage"/>
-    <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
-    
+    <!-- App identity. Tizen package ids must be exactly 10 letters/digits.
+           widget id      http://sukajee.com/tvtimer
+           package id     sukajeecom            (cannot change after publishing)
+           application id sukajeecom.tvtimer -->
+    <tizen:application id="sukajeecom.tvtimer" package="sukajeecom" required_version="5.0"/>
+
+    <!-- Needed to receive number, colour and media keys from the remote. -->
+    <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+
+    <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto"/>
+
     <content src="index.html"/>
-
     <feature name="http://tizen.org/feature/screen.size.all"/>
-
     <icon src="icon.png"/>
-
-    <name>Countdown Timer</name>
-
+    <name>TV Timer</name>
 </widget>

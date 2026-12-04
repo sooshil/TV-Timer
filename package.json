@@ -1,0 +1,38 @@
+{
+  "name": "tv-timer",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Big, remote-friendly countdown timer and stopwatch for Samsung Tizen TVs.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
+    "build:spike": "node scripts/build.mjs --spike",
+    "build:debug": "node scripts/build.mjs --debug",
+    "serve": "node scripts/build.mjs --dev --serve",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "lint": "eslint . && node scripts/check-css.mjs",
+    "check": "npm run lint && npm test && npm run build",
+    "icon": "node scripts/make-icon.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "package": "sh scripts/package.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "happy-dom": "^20.14.6",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
