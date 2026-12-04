@@ -9,7 +9,7 @@ It's built for three kinds of use:
 - **Everyday household timing.** Cooking, homework blocks, screen-time limits, bedtime.
 - **A public timer for groups.** Game nights and parties, readable from across the room.
 
-v2 is a ground-up rewrite on the `v2` branch; the original v1 app lives on `main`.
+This is version 2, rewritten from scratch. `main` holds it and is the source of truth; new work goes on a branch off `main` and comes back through a pull request. The first version (a simple 42-button countdown, never published) survives only in git history, up to commit `37e4ee2`.
 
 **Contents:** [Features](#features) · [Remote control](#remote-control) · [Settings](#settings) · [Privacy](#privacy) · [Development](#development) · [Credits](#credits)
 

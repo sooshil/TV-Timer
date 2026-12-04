@@ -5,9 +5,18 @@
 import { formatClock } from '../../core/format.js';
 import { h, setText } from '../dom.js';
 
+// The app icon in small (scripts/make-icon.mjs draws the big one): an amber
+// stopwatch whose mint wedge is the time left, the hand outlined in the
+// background colour. Fixed brand colours, not the accent.
 const LOGO = '<svg class="header__logo" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
-  + '<circle cx="12" cy="12" r="9" stroke="var(--surface-2)" stroke-width="3"/>'
-  + '<path d="M12 3a9 9 0 1 1-8.5 6" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>';
+  + '<rect x="9.4" y="0.6" width="5.2" height="2.2" rx="1.1" fill="#FBBF24"/>'
+  + '<rect x="11" y="2" width="2" height="3" fill="#FBBF24"/>'
+  + '<path d="M18.7 6.8l1.5-1.5" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"/>'
+  + '<circle cx="12" cy="13.5" r="8.6" stroke="#FBBF24" stroke-width="2"/>'
+  + '<path d="M12 13.5V7.6a5.9 5.9 0 1 1-5.11 8.85z" fill="#3DDBB4"/>'
+  + '<path d="M12 13.5L6.37 16.75" stroke="var(--bg)" stroke-width="3.2" stroke-linecap="round"/>'
+  + '<path d="M12 13.5L6.37 16.75" stroke="#FBBF24" stroke-width="1.6" stroke-linecap="round"/>'
+  + '<circle cx="12" cy="13.5" r="1.5" fill="#FBBF24"/></svg>';
 
 /**
  * A live wall clock in `el`, honouring the display.clock setting (24h, else
