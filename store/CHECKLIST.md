@@ -38,7 +38,7 @@ Work through this on `release/1.0` before uploading (see [docs/RELEASING.md](../
 - ✅ Icon background 1920×1080 PNG, under 300 KB.
 - ✅ Detail-page background 1920×1080 JPG under 2 MB, key content in the right 60 %.
 - ✅ Four 1920×1080 JPG screenshots under 500 KB, chosen and ordered (slot 3 may not show on some TVs).
-- ⬜ App UI Description file for the testers: written in [APP_UI_DESCRIPTION.md](APP_UI_DESCRIPTION.md); still to be made into the `.pptx` Samsung asks for.
+- ✅ App UI Description file for the testers: [APP_UI_DESCRIPTION.pptx](APP_UI_DESCRIPTION.pptx) (10 slides; the text is in [APP_UI_DESCRIPTION.md](APP_UI_DESCRIPTION.md)).
 
 ## 4. On the TV (the exact release build)
 
