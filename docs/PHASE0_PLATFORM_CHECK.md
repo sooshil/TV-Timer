@@ -94,8 +94,8 @@ Pass criteria: every "needed" row must pass on the TV. The "we avoid" rows are f
 |---|---|---|
 | 1 | Minimum TV | Tizen 5.0 / Chromium 63 (2019+). esbuild target `chrome63` and `required_version="5.0"`. |
 | 2 | Build tooling | Node + esbuild + Vitest + ESLint (dev-only). |
-| 3 | App name & package id | Application id `sukajeecom.tvtimer`: package `sukajeecom` (exactly 10 letters/digits, as Tizen requires), widget id `http://sukajee.com/tvtimer`. The display name is still the placeholder "Timer". |
+| 3 | App name & package id | Application id `sukajeecom.tvtimer`: package `sukajeecom` (exactly 10 letters/digits, as Tizen requires), widget id `http://sukajee.com/tvtimer`. The display name was a placeholder "Timer" at the time; it became "TV Timer" (2026-12-04). |
 | 4 | Launch languages | English. The i18n scaffold arrives in Phase 2. |
 | 5 | Fonts | Nunito (Rounded) is the default and bundled from `@fontsource/nunito` (OFL). Inter and JetBrains Mono get added when the font setting lands (Phase 5). |
 | 6 | Sounds | Generated Web Audio tones plus CC0 samples. v1's `alarm.mp3` was removed because its licence is unknown, and it is still in git history. |
-| 7 | Branch | v2 work is on the `v2` branch. `main` stays as the v1 reference. |
+| 7 | Branch | v2 work is on the `v2` branch. `main` stays as the v1 reference. *(Superseded 2026-12-04: v2 was merged into `main`, which is now the source of truth.)* |
