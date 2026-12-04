@@ -23,7 +23,7 @@ function makeApp(presets) {
     settings,
     audio: { play: vi.fn(), cue: vi.fn(), setVolume: vi.fn() },
     session: { recents: [] },
-    version: '2.0.0',
+    version: '1.0.0',
     toast: { show: vi.fn() },
   };
   const router = createRouter({
