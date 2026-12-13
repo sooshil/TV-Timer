@@ -1,6 +1,6 @@
 # TV Timer 1.0: App UI Description (for Samsung's testers)
 
-Samsung's Verification Info asks for an "App Description File" (a PowerPoint) that shows testers how to use the app. This is its content, one section per slide, with the screenshot to put on each. Turn it into `store/APP_UI_DESCRIPTION.pptx` before submitting.
+Samsung's Verification Info asks for an "App Description File" (a PowerPoint) that shows testers how to use the app. That file is [APP_UI_DESCRIPTION.pptx](APP_UI_DESCRIPTION.pptx), 10 slides built from this content and the screenshots in `store/screenshots/`. If the app changes, update this text first, then the slides.
 
 ---
 
