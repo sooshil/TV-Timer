@@ -13,4 +13,4 @@
 
 If this policy ever changes, the new version will be published here with a new date, before an app update that needs it.
 
-**Contact:** questions about this policy can be raised on the project's GitHub page: <https://github.com/sooshil/Tizen-TV-Countdown-Timer/issues>.
+**Contact:** questions about this policy can be raised on the project's GitHub page: <https://github.com/sooshil/TV-Timer/issues>.
