@@ -64,7 +64,7 @@ timer, countdown, stopwatch, kids timer, routine, visual timer, kitchen timer, h
 | Service category | **Lifestyle** (alternatives: Education, Information) |
 | Age rating | All ages (no violence, purchases, ads or user content) |
 | Language | English |
-| Privacy policy URL | Samsung asks for one only if the app collects personal information, which TV Timer doesn't. If the form insists, use the public policy in this repo: `https://github.com/sooshil/Tizen-TV-Countdown-Timer/blob/main/store/PRIVACY.md` (live once `release/1.0` is merged into `main`). |
+| Privacy policy URL | Samsung asks for one only if the app collects personal information, which TV Timer doesn't. If the form insists, use the public policy in this repo: `https://github.com/sooshil/TV-Timer/blob/release/1.0/store/PRIVACY.md` (live now; the release branch is kept, and after 1.0 is merged the same file is also on `main`). |
 | Seller information | **Yours to fill in:** seller name, support email, home page, representative name, phone, mailing address. An "Individual" account doesn't need a registration number. |
 | DoC for EAA | Only needed to release in the EU (European Accessibility Act). Not needed for a US-only launch. |
 
